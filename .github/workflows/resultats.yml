@@ -1,0 +1,28 @@
+# À lancer à la main après chaque Grand Prix : onglet Actions > Résultats du GP > Run workflow.
+name: Résultats du GP
+on:
+  workflow_dispatch:
+    inputs:
+      manche:
+        description: Numéro du GP (1 à 24)
+        required: true
+      essai:
+        description: Essai, sans rien enregistrer
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  depouiller:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node serveur/depouiller.mjs "$MANCHE" $ESSAI
+        env:
+          MANCHE: ${{ inputs.manche }}
+          ESSAI: ${{ inputs.essai && '--essai' || '' }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}

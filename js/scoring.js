@@ -83,3 +83,15 @@ export function scoreGrilleSuivante(call, res, officiels = {}, rookies = [], mul
 
 const memes = (a, b, n) => a.length >= n && a.slice(0, n).every((x, i) => x === b[i]);
 const somme = (l) => l.reduce((t, [, v]) => t + v, 0);
+
+
+// --- Vrais points F1, pour classer les championnats ---
+const BAREME_F1 = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+const BAREME_SPRINT = [8, 7, 6, 5, 4, 3, 2, 1];
+/** Ajoute les points d'un week-end au cumul { pilote: points }. */
+export function compterF1(cumul, r) {
+  r.course.forEach((id, i) => { if (!r.abandons.includes(id)) cumul[id] = (cumul[id] || 0) + (BAREME_F1[i] || 0); });
+  r.sprint?.forEach((id, i) => { cumul[id] = (cumul[id] || 0) + (BAREME_SPRINT[i] || 0); });
+  return cumul;
+}
+export const humeur = (total) => (total >= 60 ? 'euphorique' : total >= 25 ? 'malin' : total > 0 ? 'content' : total < 0 ? 'enerve' : 'triste');

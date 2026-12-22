@@ -1,8 +1,14 @@
 # Front Row
 
-Le prono F1 entre potes : tu poses ton call, tu suis ta grille, tout se joue en points, jamais en argent.
+Le prono F1 entre potes : tu poses tes pronos avant chaque Grand Prix, tu suis ton groupe, tout se joue en points, jamais en argent.
 
-Site statique en HTML, CSS et JavaScript, sans dépendance à installer ni étape de build. Direction artistique « Noir citron », d'après les maquettes Figma.
+- **Site vitrine** : `index.html`
+- **Appli** : `app/`, installable sur téléphone, avec un mode démo et un mode en ligne
+- **Serveur** : `serveur/`, une base Supabase et un robot de résultats
+
+**Ce qu'il reste à faire est dans [A-FAIRE.md](A-FAIRE.md).**
+
+HTML, CSS et JavaScript, sans étape de build. Direction artistique « Noir citron », d'après les maquettes Figma.
 
 ## Lancer le site
 
@@ -10,34 +16,31 @@ Site statique en HTML, CSS et JavaScript, sans dépendance à installer ni étap
 npm start
 ```
 
-Puis ouvrir http://localhost:8000. Les tests du barème (Node 20 ou plus) :
+Puis ouvrir http://localhost:8000 (vitrine) ou http://localhost:8000/app/ (appli). Les tests (Node 20 ou plus) :
 
 ```bash
 npm test
 ```
 
-## Mettre en ligne avec GitHub Pages
-
-Settings > Pages > Deploy from a branch, branche `main`, dossier `/ (root)`.
+Le schéma SQL se teste sur un Postgres local jetable avec `serveur/test-sql.sh`. Ne jamais le lancer sur la vraie base : il efface les comptes.
 
 ## Organisation
 
 | Fichier | Rôle |
 | --- | --- |
-| `js/data.js` | Écuries, pilotes, calendrier 2027, paris et cotes, actus |
+| `js/config.js` | Adresse du serveur. Vide = mode démo |
+| `js/data.js` | Écuries, pilotes, Grands Prix, paris et cotes, régions, actus |
 | `js/scoring.js` | Barème (page « Règles et points » du Figma) |
-| `js/simulation.js` | Week-end simulé et dépouillement des calls |
+| `js/simulation.js` | Week-end simulé et dépouillement des pronos |
 | `js/store.js` | État du joueur, gardé dans le navigateur |
-| `js/ui.js` | Icônes, composants, liste à glisser, export en story |
-| `js/app.js` | Écrans, actions et navigation |
-| `css/style.css` | Variables du design system et styles |
-
-## Limites de cette version
-
-- Pas de serveur : profil, grilles et messages restent sur l'appareil. Les potes sont fictifs et un lien d'invitation ne synchronise pas les classements.
-- Les résultats des GP sont simulés et les cotes sont indicatives.
-- Les baquets 2028 « officiels » sont ceux de la maquette, à remplacer par de vraies annonces.
+| `js/sync.js` | Échanges avec le serveur |
+| `js/ui.js`, `js/app.js` | Composants, écrans, actions et navigation |
+| `css/style.css`, `css/vitrine.css` | Styles de l'appli et du site vitrine |
+| `sw.js` | Fonctionnement hors ligne |
+| `serveur/schema.sql`, `serveur/donnees.sql` | Base de données, calendrier et cotes |
+| `serveur/depouiller.mjs` | Robot : lit les résultats et compte les points |
+| `capacitor.config.json` | Versions iOS et Android |
 
 ## Crédits
 
-Police Plus Jakarta Sans (SIL OFL, `assets/fonts/OFL.txt`). QR code : qrcode-generator de Kazuhiko Arase (MIT). Projet de fan, sans lien avec la Formule 1.
+Police Plus Jakarta Sans (SIL OFL, `assets/fonts/OFL.txt`). QR code : qrcode-generator de Kazuhiko Arase (MIT). Décors des Grands Prix générés avec Figma AI. Résultats : API Jolpica. Projet de fan, sans lien avec la Formule 1.

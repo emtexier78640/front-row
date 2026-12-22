@@ -1,0 +1,67 @@
+\set ON_ERROR_STOP 1
+insert into auth.users values ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-00000000000b'), ('00000000-0000-0000-0000-00000000000c');
+create function pg_temp.refuse(q text, attendu text) returns void language plpgsql as $$
+begin
+  begin execute q; exception when others then
+    if sqlerrm not like '%' || attendu || '%' then raise exception 'Mauvaise erreur pour % : %', q, sqlerrm; end if; return; end;
+  raise exception 'Aurait dû être refusé : %', q;
+end $$;
+grant usage on schema public to authenticated;
+update grand_prix set cloture = now() + interval '1 day' where manche = 0;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.refuse('select poser(''course'', ''{}'')', 'Reconnecte-toi');
+select enregistrer_profil('Léa', null, 'content');
+select pg_temp.refuse('select * from profils', 'permission denied');
+select pg_temp.refuse('select cloturer(0, ''{}'', ''[]'')', 'permission denied');
+select pg_temp.refuse('select enregistrer_profil(''Léa'', ''javascript:x'', ''content'')', 'check constraint');
+select creer_groupe('Dimanche', '🏁', null, '{"bonus":true,"sprint":false}') as g \gset
+select pg_temp.refuse('select poser(''course'', ''{"mode":"podium","ordre":["norris","norris","leclerc"]}'')', 'invalide');
+select poser('course', '{"mode":"podium","ordre":["norris","leclerc","piastri"]}');
+select poser('course', '{"mode":"podium","ordre":["leclerc","norris","piastri"]}');
+select poser('bonus', '{"pole":"leclerc"}');
+select pg_temp.refuse('select miser(''sc'', ''oui'', 51)', 'Mise impossible');
+select miser('sc', 'oui', 50);
+select pg_temp.refuse('select miser(''vsc'', ''oui'', 10)', 'Mise impossible');
+select annuler_pari('sc');
+select miser('sc', 'oui', 40);
+select poser_saison('pilotes', '["norris"]');
+select code as c from (select etat()->'groupes'->0->>'code' code) x \gset
+-- Un deuxième joueur : il rejoint, écrit, mais ne voit pas les pronos de Léa
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select enregistrer_profil('Hugo', null, 'malin');
+select pg_temp.refuse(format('select ecrire(%L, ''salut'')', :'g'), 'fais pas partie');
+select rejoindre(:'c');
+select ecrire(:'g', 'salut');
+select pg_temp.refuse(format('select modifier_groupe(%L, ''x'', ''x'', null)', :'g'), 'créé le groupe');
+select pg_temp.refuse('select classement(''pays'')', 'Choisis');
+select choisir_zone('FR', 'Bretagne');
+do $$ declare e jsonb := etat(); begin
+  if e->'pronos' <> '{}' or e::text like '%piastri%' then raise exception 'Fuite de pronos'; end if;
+  if jsonb_array_length(e->'groupes'->0->'membres') <> 2 or jsonb_array_length(e->'groupes'->0->'chat') <> 3 then raise exception 'Groupe : %', e->'groupes'; end if;
+  if (classement('monde')->>'nb')::int <> 1 then raise exception 'Léa n''a pas choisi d''apparaître'; end if;
+end $$;
+-- Un troisième ne voit rien du groupe
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+select enregistrer_profil('Zoé', null, 'malin');
+do $$ begin if etat()->'groupes' <> '[]' then raise exception 'Fuite de groupe'; end if; end $$;
+-- Clôture : plus rien ne passe, puis le robot compte une seule fois
+reset role;
+select pg_temp.refuse('select cloturer(0, ''{}'', ''[]'')', 'pas encore fermé');
+update grand_prix set cloture = now() - interval '1 hour' where manche = 0;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.refuse('select poser(''bonus'', ''{}'')', 'Trop tard');
+select pg_temp.refuse('select annuler_pari(''sc'')', 'Trop tard');
+set role service_role;
+select cloturer(0, '{"course":[]}', '[{"joueur":"00000000-0000-0000-0000-00000000000a","total":40,"bonus":3,"sprint":7,"credit":64,"data":{"total":40}}]');
+select pg_temp.refuse('select cloturer(0, ''{}'', ''[]'')', 'déjà dépouillé');
+set role authenticated;
+do $$ declare e jsonb := etat(); begin
+  if (e->>'solde')::int <> 64 or (e->>'manche')::int <> 1 or (e->>'points')::int <> 40 then raise exception 'Etat après GP : %', e; end if;
+  if e->'groupes'->0->'membres'->0->'hist' <> '[33]' then raise exception 'La Sprint devait être retirée : %', e->'groupes'->0->'membres'; end if;
+  if (e->'saison'->'pilotes'->>'mult')::numeric <> 3 then raise exception 'Multiplicateur'; end if;
+end $$;
+select supprimer_compte();
+reset role;
+do $$ begin if exists (select 1 from profils where pseudo = 'Léa') or exists (select 1 from bilans) then raise exception 'Compte mal supprimé'; end if; end $$;
+truncate auth.users cascade; update grand_prix set resultat = null, cloture = '2027-03-12 00:00+00' where manche = 0;

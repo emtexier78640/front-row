@@ -54,3 +54,27 @@ test('dépouillement : le net retire la mise, sauf la part offerte', () => {
   assert.equal(d.retour, 80);
   assert.equal(d.net, 60);
 });
+
+// --- Robot des résultats ---
+const { traduire, bilans } = await import('../serveur/depouiller.mjs');
+const arrivee = R.map((id, i) => ({ position: `${i + 1}`, grid: `${i === 4 ? 12 : i + 1}`, laps: i > 19 ? `${40 - i}` : '57', status: i > 19 ? 'Retired' : 'Finished', time: i === 1 ? '+4.120' : undefined, FastestLap: { rank: i === 2 ? '1' : '5' }, Driver: { driverId: id === 'verstappen' ? 'max_verstappen' : id, familyName: PIL[id].nom }, Q3: `1:20.${100 + i * 50}` }));
+const evenements = { piloteDuJour: 'norris', penalites: ['gasly'], safetyCar: true, vsc: false, drapeauRouge: false, drapeauRougeQ: false, safetyCarSprint: null, pluie: false };
+test('robot : traduction des résultats officiels', () => {
+  const r = traduire({ qualifs: arrivee, course: arrivee, sprint: null }, evenements);
+  assert.deepEqual(r.course, R);
+  assert.deepEqual([r.abandons[0], r.meilleurTour, r.plusGrosGain, r.ecartCourse, r.sprint], [R[21], R[2], R[4], 4.12, null]);
+  assert.ok(Math.abs(r.ecartPole - 0.05) < 1e-9);
+  for (const p of PARIS.filter((x) => x.s !== 'Sprint')) assert.notEqual(p.gagne(r), undefined, p.id);
+});
+test('robot : bilans, et championnats au dernier GP seulement', () => {
+  const r = traduire({ qualifs: arrivee, course: arrivee, sprint: null }, evenements);
+  const d = (manche) => ({ gp: { manche }, passes: [], pronos: [{ joueur: 'a', type: 'course', data: { mode: 'podium', ordre: R.slice(0, 3) } }], mises: [{ joueur: 'a', pari: 'sc', opt: 'oui', cote: '1.6', mise: 60, offert: 50 }], saison: [{ joueur: 'b', type: 'pilotes', data: R, mult: '3' }] });
+  const [a, ...reste] = bilans(d(3), r);
+  assert.deepEqual([a.total, a.credit, reste.length], [43 + 96 - 10, 43 + 96, 0]);
+  const b = bilans(d(23), r).find((x) => x.joueur === 'b');
+  assert.ok(b.total >= 300, `champion trouvé à × 3 : ${b.total}`);
+});
+test('chaque GP a son décor et sa fiche', async () => {
+  const { existsSync } = await import('node:fs');
+  for (const g of GPS) { assert.ok(existsSync(new URL(`../assets/gp/${g.img}.webp`, import.meta.url)), g.nom); assert.ok(g.km * g.tours > 255 && g.km * g.tours < 312, `${g.nom} : ${g.km * g.tours} km`); }
+});

@@ -44,20 +44,33 @@ export const PIL = Object.fromEntries(PILOTES.map((x) => [x.id, x]));
 export const ECU = Object.fromEntries(ECURIES.map((x) => [x.id, x]));
 
 // Calendrier 2027 annoncé par la F1 (Turquie sous réserve d'homologation). s = week-end Sprint.
-const gp = (nom, lieu, dates, s = false) => ({ nom, lieu, dates, s });
+// img = fond dans assets/gp. Circuit : longueur (km), tours et virages de la dernière édition connue, année de la première course de F1 sur ce tracé.
+const gp = (img, nom, lieu, dates, s, circuit, km, tours, virages, depuis, note) => ({ img, nom, lieu, dates, s, circuit, km, tours, virages, depuis, note });
 export const GPS = [
-  gp('Bahreïn', 'Sakhir', '12-14 mars', true), gp('Arabie saoudite', 'Djeddah', '19-21 mars'),
-  gp('Australie', 'Melbourne', '2-4 avril', true), gp('Japon', 'Suzuka', '9-11 avril', true),
-  gp('Chine', 'Shanghai', '16-18 avril'), gp('Miami', 'Miami', '30 avril-2 mai'),
-  gp('Canada', 'Montréal', '21-23 mai', true), gp('Monaco', 'Monte-Carlo', '4-6 juin', true),
-  gp('Portugal', 'Portimão', '18-20 juin'), gp('Grande-Bretagne', 'Silverstone', '2-4 juil.', true),
-  gp('Autriche', 'Spielberg', '9-11 juil.'), gp('Belgique', 'Spa', '23-25 juil.'),
-  gp('Hongrie', 'Budapest', '30 juil.-1er août'), gp('Italie', 'Monza', '3-5 sept.', true),
-  gp('Espagne', 'Madrid', '10-12 sept.'), gp('Azerbaïdjan', 'Bakou', '24-26 sept.'),
-  gp('Turquie', 'Istanbul', '1-3 oct.'), gp('Singapour', 'Marina Bay', '8-10 oct.'),
-  gp('États-Unis', 'Austin', '22-24 oct.'), gp('Mexique', 'Mexico', '29-31 oct.'),
-  gp('Brésil', 'São Paulo', '5-7 nov.', true), gp('Las Vegas', 'Las Vegas', '18-20 nov.'),
-  gp('Qatar', 'Lusail', '3-5 déc.', true), gp('Abou Dhabi', 'Yas Marina', '10-12 déc.', true),
+  gp('bahrein', 'Bahreïn', 'Sakhir', '12-14 mars', true, 'Circuit international de Bahreïn', 5.412, 57, 15, 2004, 'Une course de nuit en plein désert. Le sable posé sur la piste change l\'adhérence, et les longues lignes droites invitent à doubler.'),
+  gp('arabie', 'Arabie saoudite', 'Djeddah', '19-21 mars', false, 'Corniche de Djeddah', 6.174, 50, 27, 2021, 'Un circuit urbain très rapide, au bord de la mer Rouge. Les murs sont tout près : la safety car n\'est jamais loin.'),
+  gp('australie', 'Australie', 'Melbourne', '2-4 avril', true, 'Albert Park', 5.278, 58, 14, 1996, 'Des routes de parc autour d\'un lac, au cœur de la ville. La piste manque d\'adhérence le vendredi et progresse tout le week-end.'),
+  gp('japon', 'Japon', 'Suzuka', '9-11 avril', true, 'Suzuka', 5.807, 53, 18, 1987, 'Le seul tracé en forme de huit de la saison. Les pilotes l\'adorent pour ses « S » qui s\'enchaînent.'),
+  gp('chine', 'Chine', 'Shanghai', '16-18 avril', false, 'Circuit international de Shanghai', 5.451, 56, 16, 2004, 'Un premier virage en escargot et une ligne droite de plus d\'un kilomètre avant l\'épingle, le meilleur endroit pour attaquer.'),
+  gp('miami', 'Miami', 'Miami', '30 avril-2 mai', false, 'Autodrome international de Miami', 5.412, 57, 19, 2022, 'Tracé autour du stade des Dolphins. La chaleur et l\'humidité fatiguent les pneus autant que les pilotes.'),
+  gp('canada', 'Canada', 'Montréal', '21-23 mai', true, 'Circuit Gilles-Villeneuve', 4.361, 70, 14, 1978, 'Une île sur le Saint-Laurent, de gros freinages, et le « mur des champions » à la sortie de la dernière chicane.'),
+  gp('monaco', 'Monaco', 'Monte-Carlo', '4-6 juin', true, 'Circuit de Monaco', 3.337, 78, 19, 1950, 'Le tracé le plus court et le plus étroit. Doubler y est presque impossible : la place sur la grille compte énormément.'),
+  gp('portugal', 'Portugal', 'Portimão', '18-20 juin', false, 'Autodrome international de l\'Algarve', 4.653, 66, 15, 2020, 'Des montagnes russes : la piste monte et descend sans arrêt, avec plusieurs virages à l\'aveugle.'),
+  gp('grandebretagne', 'Grande-Bretagne', 'Silverstone', '2-4 juil.', true, 'Silverstone', 5.891, 52, 18, 1950, 'Un ancien aérodrome, et le lieu de la toute première course du championnat du monde. Des virages rapides et une météo joueuse.'),
+  gp('autriche', 'Autriche', 'Spielberg', '9-11 juil.', false, 'Red Bull Ring', 4.326, 71, 10, 1970, 'Un tour très court dans les Alpes. Les écarts sont minuscules en qualifs, et les limites de piste coûtent cher.'),
+  gp('belgique', 'Belgique', 'Spa', '23-25 juil.', false, 'Spa-Francorchamps', 7.004, 44, 19, 1950, 'Le plus long tour de la saison. Il peut pleuvoir à un bout du circuit et faire sec à l\'autre.'),
+  gp('hongrie', 'Hongrie', 'Budapest', '30 juil.-1er août', false, 'Hungaroring', 4.381, 70, 14, 1986, 'Un tracé sinueux, souvent sous la chaleur. On y double peu : la stratégie d\'arrêts fait la différence.'),
+  gp('italie', 'Italie', 'Monza', '3-5 sept.', true, 'Autodrome de Monza', 5.793, 53, 11, 1950, 'Le temple de la vitesse, dans un parc royal. Les pilotes passent l\'essentiel du tour à fond.'),
+  gp('espagne', 'Espagne', 'Madrid', '10-12 sept.', false, 'Madring', 5.414, 57, 22, 2026, 'Un circuit récent autour du parc des expositions de Madrid, avec un grand virage relevé.'),
+  gp('azerbaidjan', 'Azerbaïdjan', 'Bakou', '24-26 sept.', false, 'Circuit urbain de Bakou', 6.003, 51, 20, 2016, 'Un passage minuscule le long de la vieille ville, puis une ligne droite interminable. Souvent chaotique.'),
+  gp('turquie', 'Turquie', 'Istanbul', '1-3 oct.', false, 'Istanbul Park', 5.338, 58, 14, 2005, 'Il tourne à l\'envers des aiguilles d\'une montre. Le virage 8, avec ses multiples points de corde, use les pneus et les nuques.'),
+  gp('singapour', 'Singapour', 'Marina Bay', '8-10 oct.', false, 'Marina Bay', 4.927, 62, 19, 2008, 'De nuit, en ville, dans une chaleur étouffante. Une des courses les plus dures physiquement.'),
+  gp('etatsunis', 'États-Unis', 'Austin', '22-24 oct.', false, 'Circuit des Amériques', 5.513, 56, 20, 2012, 'Un départ en montée vers un premier virage à l\'aveugle, très large : tout le monde tente quelque chose.'),
+  gp('mexique', 'Mexique', 'Mexico', '29-31 oct.', false, 'Autodrome Hermanos Rodríguez', 4.304, 71, 17, 1963, 'À plus de 2 200 m d\'altitude, l\'air est rare : moteurs et freins souffrent. L\'arrivée traverse un stade.'),
+  gp('bresil', 'Brésil', 'São Paulo', '5-7 nov.', true, 'Interlagos', 4.309, 71, 15, 1973, 'Un tour court et vallonné, une ambiance unique, et des averses qui renversent les courses.'),
+  gp('lasvegas', 'Las Vegas', 'Las Vegas', '18-20 nov.', false, 'Circuit du Strip', 6.201, 50, 17, 2023, 'À fond sur le Strip, en pleine nuit. Le froid empêche les pneus de chauffer.'),
+  gp('qatar', 'Qatar', 'Lusail', '3-5 déc.', true, 'Circuit international de Lusail', 5.419, 57, 16, 2021, 'Des virages rapides qui s\'enchaînent sous les projecteurs. Les pneus y souffrent beaucoup.'),
+  gp('aboudhabi', 'Abou Dhabi', 'Yas Marina', '10-12 déc.', true, 'Yas Marina', 5.281, 58, 16, 2009, 'La finale de la saison. Le départ est donné au coucher du soleil, l\'arrivée se juge de nuit.'),
 ];
 export const PAUSE_ETE = 13; // la pause d'été tombe après la Hongrie (13e GP)
 
@@ -142,7 +155,7 @@ export const EMOTIONS = [
 
 export const ACTUS = [
   { id: 'monaco-sprint', cat: 'Écuries', img: 'mascotte/choque', titre: 'Monaco passe au Sprint pour la première fois', chapo: 'Deux départs en Principauté, sur la piste où doubler est le plus dur.',
-    texte: ['En 2027, Monaco accueille sa toute première course Sprint, le week-end du 4 au 6 juin.', "Sur un circuit aussi étroit, la qualif pèse déjà très lourd : il y en aura deux fois plus à surveiller.", 'Pour ta grille, ça fait un call de plus à poser, avec le barème de la course divisé par deux.'],
+    texte: ['En 2027, Monaco accueille sa toute première course Sprint, le week-end du 4 au 6 juin.', "Sur un circuit aussi étroit, la qualif pèse déjà très lourd : il y en aura deux fois plus à surveiller.", 'Pour ton groupe, ça fait un call de plus à poser, avec le barème de la course divisé par deux.'],
     source: 'ESPN', url: 'https://www.espn.com/f1/story/_/id/49955561/f1-2027-calendar-monaco-gp-sprint-race-turkiye-portugal-return-schedule' },
   { id: 'dix-sprints', cat: 'Pilotes', img: 'mascotte/euphorique', titre: 'Dix Sprints au programme en 2027', chapo: "Il n'y en avait que six la saison d'avant.",
     texte: ['Le calendrier 2027 compte 24 Grands Prix, dont dix avec une course Sprint.', 'Bahreïn, Australie, Japon, Canada, Monaco, Grande-Bretagne, Italie, Brésil, Qatar et Abou Dhabi sont concernés.', 'Plus de courses, donc plus de points à prendre, pour les pilotes comme pour toi.'],
@@ -152,12 +165,25 @@ export const ACTUS = [
     source: 'Motorsport.com', url: 'https://www.motorsport.com/f1/news/f1-announces-2027-calendar-with-monaco-among-10-sprint-races/10856260/' },
   { id: 'qualifs', cat: 'Pilotes', img: 'mascotte/concentre', titre: 'Les qualifs, sans jargon', chapo: 'Q1, Q2, Q3 : qui sort, qui reste.',
     texte: ['Avec 22 pilotes, les 6 plus lents sortent en Q1, puis 6 autres en Q2.', 'Les 10 qui restent se battent en Q3 pour la pole, la première place au départ.', 'Dans Front Row, la pole trouvée vaut 10 points.'] },
-  { id: 'croissants', cat: 'Memes', img: 'mascotte/triste', titre: 'Lanterne rouge : qui paie les croissants ?', chapo: 'La tradition la plus sérieuse de ta grille.',
-    texte: ['Le règlement est clair : le dernier du classement passe à la boulangerie.', "Aucun recours possible auprès des commissaires.", 'Pain au chocolat ou chocolatine, la grille tranchera.'] },
+  { id: 'croissants', cat: 'Memes', img: 'mascotte/triste', titre: 'Lanterne rouge : qui paie les croissants ?', chapo: 'La tradition la plus sérieuse de ton groupe.',
+    texte: ['Le règlement est clair : le dernier du classement passe à la boulangerie.', "Aucun recours possible auprès des commissaires.", 'Pain au chocolat ou chocolatine, le groupe tranchera.'] },
 ];
 
 export const VOCAB = [
-  ['Ta grille', 'Ton groupe de potes et son classement.'], ['La pole', 'La première place, en qualifs comme dans ta grille.'],
+  ['Ton groupe', 'Tes potes et leur classement.'], ['La grille', "L'ordre d'arrivée des 22 pilotes."], ['La pole', 'La première place, en qualifs comme dans ton groupe.'],
   ['Poser son call', 'Valider son prono.'], ['Tour de formation', 'La fin du temps pour poser ton call.'],
-  ['Drapeau à damier', "L'arrivée : les points tombent."], ['Lanterne rouge', 'Le dernier de la grille.'],
+  ['Drapeau à damier', "L'arrivée : les points tombent."], ['Lanterne rouge', 'Le dernier du groupe.'],
 ];
+
+export const REGIONS = {
+  FR: ['Auvergne-Rhône-Alpes', 'Bourgogne-Franche-Comté', 'Bretagne', 'Centre-Val de Loire', 'Corse', 'Grand Est', 'Guadeloupe', 'Guyane', 'Hauts-de-France', 'Île-de-France', 'La Réunion', 'Martinique', 'Mayotte', 'Normandie', 'Nouvelle-Aquitaine', 'Occitanie', 'Pays de la Loire', "Provence-Alpes-Côte d'Azur"],
+  BE: ['Bruxelles-Capitale', 'Flandre', 'Wallonie'],
+  CH: ['Espace Mittelland', 'Région lémanique', "Suisse centrale", 'Suisse du Nord-Ouest', 'Suisse orientale', 'Tessin', 'Zurich'],
+  LU: ['Luxembourg'], MC: ['Monaco'],
+  CA: ['Alberta', 'Colombie-Britannique', 'Île-du-Prince-Édouard', 'Manitoba', 'Nouveau-Brunswick', 'Nouvelle-Écosse', 'Nunavut', 'Ontario', 'Québec', 'Saskatchewan', 'Terre-Neuve-et-Labrador', 'Territoires du Nord-Ouest', 'Yukon'],
+};
+const CODES = 'FR BE CH CA LU MC DE AD AE AR AT AU AZ BF BG BH BI BJ BR CD CF CG CI CL CM CN CO CR CU CY CZ DJ DK DO DZ EC EE EG ES FI GA GB GE GN GR HK HR HT HU ID IE IL IN IS IT JP KE KM KR KW KZ LB LT LV MA MG ML MT MU MX MY NE NG NL NO NZ PE PH PL PT PY QA RO RS RU RW SA SE SG SI SK SN TD TG TH TN TR TW UA US UY VE VN ZA'.split(' ');
+const noms = new Intl.DisplayNames(['fr'], { type: 'region' });
+export const nomPays = (c) => noms.of(c);
+export const drapeau = (c) => String.fromCodePoint(...[...c].map((x) => 0x1f1a5 + x.charCodeAt(0)));
+export const PAYS = CODES.map((id) => ({ id, nom: `${drapeau(id)} ${nomPays(id)}` }));

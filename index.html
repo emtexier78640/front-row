@@ -2,28 +2,83 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Front Row, le prono F1 entre potes</title>
-  <meta name="description" content="Pose ton call, prends la pole de ta grille. Le prono F1 entre potes, gratuit et sans argent.">
+  <meta name="description" content="Pose tes pronos avant chaque Grand Prix, crée ton groupe et prends la pole. Gratuit, en points, jamais en argent.">
   <meta name="theme-color" content="#1c1b21">
-  <link rel="icon" href="assets/mascotte/content.webp" type="image/webp">
-  <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:title" content="Front Row, le prono F1 entre potes">
+  <meta property="og:description" content="Pose tes pronos avant chaque Grand Prix, crée ton groupe et prends la pole.">
+  <meta property="og:image" content="assets/icones/icone-512.png">
+  <link rel="icon" href="assets/icones/icone-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icones/icone-192.png">
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/vitrine.css">
+  <script>if (location.hash.startsWith('#/')) location.replace('app/' + location.hash);</script>
 </head>
 <body>
-  <aside class="pitch">
-    <span class="logo">front row<i></i></span>
-    <p class="accroche">Ta place est devant.</p>
-    <p>Front Row transforme chaque Grand Prix en duel entre potes.</p>
-    <ol>
-      <li><b>Pose ton call</b><span>Toute ta grille d'arrivée, ou juste le podium, en moins d'une minute.</span></li>
-      <li><b>Prends la pole de ta grille</b><span>Un classement par groupe de potes, toute la saison.</span></li>
-      <li><b>Suis l'actu</b><span>L'essentiel de la F1, court et sans jargon.</span></li>
-    </ol>
-    <small>Tout se joue en points, jamais en argent.</small>
-  </aside>
-  <main id="app"><noscript>Front Row a besoin de JavaScript pour fonctionner.</noscript></main>
-  <script type="module" src="js/app.js"></script>
+  <header class="haut">
+    <a class="logo" href="./">front row<i></i></a>
+    <nav aria-label="Sections"><a href="#paris">Les paris</a><a href="#groupes">Les groupes</a><a href="#saison">La saison</a><a href="#questions">Questions</a></nav>
+    <a class="btn petit" href="app/">Ouvrir l'appli</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="texte">
+        <h1>Ta place est devant.</h1>
+        <p>Pose tes pronos avant chaque Grand Prix, défie ton groupe, et vis la course comme si tu avais une écurie à défendre.</p>
+        <div class="actions"><a class="btn" href="app/">Essayer l'appli</a><span>Gratuit, sans argent, sans pub.</span></div>
+        <p class="depart" id="depart" hidden></p>
+      </div>
+      <div class="tel"><img src="assets/vitrine/accueil.webp" width="640" height="1385" alt="L'accueil de Front Row : Monaco, le temps qu'il reste pour parier et tes paris en cours"></div>
+    </section>
+
+    <section class="bloc deux-col">
+      <div class="tel clair"><img src="assets/vitrine/gp.webp" width="640" height="1385" loading="lazy" alt="La fiche du Grand Prix de Monaco : longueur, tours, virages"></div>
+      <div class="texte"><h2>Le bon moment, le bon circuit</h2><p>À chaque Grand Prix, l'appli change de décor. Le compteur te dit combien de temps il reste pour poser ou modifier tes pronos. Un doute sur le circuit ? Touche-le, l'essentiel est là : la longueur, les virages, et ce qui peut faire basculer la course.</p></div>
+    </section>
+
+    <section class="bloc" id="paris">
+      <h2>Quatre façons d'avoir raison</h2>
+      <p class="chapo">Touche le + et choisis ton terrain. Tout se change jusqu'aux qualifs.</p>
+      <div class="paris">
+        <article class="citron"><em>P1 → P22</em><h3>La grille d'arrivée</h3><p>Classe les 22 pilotes, ou juste le podium si tu es pressé. 5 points par pilote à sa place exacte.</p></article>
+        <article class="lilas"><em>× 2,4</em><h3>Les événements</h3><p>Safety car, premier abandon, meilleur tour. Tu mises tes points, la cote fait le reste.</p></article>
+        <article class="clair"><em>× 3</em><h3>Les championnats</h3><p>Le classement final des pilotes et des écuries. Plus tu te lances tôt, plus ça rapporte.</p></article>
+        <article class="noir"><em>N + 1</em><h3>La saison d'après</h3><p>Qui roulera où l'an prochain ? 15 points de plus pour chaque rookie bien placé.</p></article>
+      </div>
+    </section>
+
+    <section class="bloc deux-col inverse" id="groupes">
+      <div class="texte"><h2>Ton groupe, tes règles, ton chat</h2><p>Les potes, la famille, le bureau : crée autant de groupes que tu veux, donne-leur un nom et n'importe quelle image. Le classement se met à jour après chaque course, et le chat est à un geste, pour chambrer au bon moment.</p>
+        <p>Envie de voir plus grand ? Entre dans les classements de ta région, de ton pays ou du monde. C'est toi qui décides d'y apparaître.</p></div>
+      <div class="duo"><div class="tel clair"><img src="assets/vitrine/groupe.webp" width="640" height="1385" loading="lazy" alt="Le classement d'un groupe, avec son podium"></div><div class="tel clair bas"><img src="assets/vitrine/chat.webp" width="640" height="1385" loading="lazy" alt="Le chat du groupe, avec un prono partagé"></div></div>
+    </section>
+
+    <section class="bloc large" id="saison">
+      <h2>24 Grands Prix, 24 décors</h2>
+      <p class="chapo">Le calendrier 2027, du désert de Sakhir aux lumières de Yas Marina.</p>
+      <div class="circuits" id="circuits" tabindex="0" aria-label="Les 24 Grands Prix"></div>
+    </section>
+
+    <section class="bloc argent">
+      <img src="assets/mascotte/euphorique.webp" width="480" height="480" loading="lazy" alt="">
+      <div><h2>Des points, jamais d'argent</h2><p>Rien à acheter, rien à encaisser. Ici, on joue pour la pole de son groupe, et pour que quelqu'un d'autre paie les croissants.</p></div>
+    </section>
+
+    <section class="bloc questions" id="questions">
+      <h2>Questions</h2>
+      <details><summary>Je n'y connais rien en F1, je peux jouer ?</summary><p>Oui. Le mode podium demande juste trois noms, et chaque circuit a sa petite fiche. Les autres règles s'apprennent en jouant.</p></details>
+      <details><summary>Jusqu'à quand je peux changer mes pronos ?</summary><p>Jusqu'au début des qualifs. Le compteur de l'accueil te donne le temps qu'il reste, à la seconde près.</p></details>
+      <details><summary>Je peux déjà jouer avec mes potes ?</summary><p data-demo>Pas encore. L'appli en ligne est une démo : les autres joueurs sont fictifs, l'arrivée est simulée et tout reste sur ton appareil.</p><p data-ligne hidden>Oui. Crée ton groupe, envoie le lien, et le classement est partagé entre vous.</p></details>
+      <details><summary>Il faut installer quelque chose ?</summary><p>Non, ça marche dans le navigateur. Sur téléphone, « Ajouter à l'écran d'accueil » lui donne une icône et le plein écran.</p></details>
+      <details><summary>Mes données ?</summary><p>Un pseudo suffit. Tout est expliqué dans la page <a href="confidentialite.html">confidentialité</a>.</p></details>
+    </section>
+
+    <section class="final"><h2>Prêt pour le tour de formation ?</h2><a class="btn" href="app/">Poser mon premier prono</a></section>
+  </main>
+
+  <footer><a class="logo" href="./">front row<i></i></a><p>Projet indépendant, sans lien avec la Formule 1, la FIA ni les écuries. Tout se joue en points.</p><a href="confidentialite.html">Confidentialité</a></footer>
+  <script type="module" src="js/vitrine.js"></script>
 </body>
 </html>

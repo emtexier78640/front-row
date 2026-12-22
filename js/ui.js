@@ -1,6 +1,8 @@
 // Briques d'interface : icônes du Figma, composants, feuille, toast, liste à glisser, story.
 import { PIL, ECU } from './data.js';
 
+export const RACINE = new URL('../', import.meta.url).href; // l'appli vit dans app/, les fichiers communs à la racine
+
 const st = (w, d) => `<g fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d.map((x) => `<path d="${x}"/>`).join('')}</g>`;
 // [taille du viewBox, contenu] : tracés exportés tels quels du Figma
 const ICONES = {
@@ -19,19 +21,23 @@ const ICONES = {
   plus: [20, st(1.66667, ['M10.0001 4.16669V15.8334M4.16675 10H15.8334'])],
   search: [18, st(1.5, ['M13.5 8.25C13.5 11.1495 11.1495 13.5 8.25 13.5C5.35051 13.5 3 11.1495 3 8.25C3 5.35051 5.35051 3 8.25 3C11.1495 3 13.5 5.35051 13.5 8.25Z', 'M15.75 15.75L12.525 12.525'])],
   close: [20, st(1.66667, ['M15 5L5 15M5 5L15 15'])],
+  chat: [24, st(2, ['M7.9 20A9 9 0 1 0 4 16.1L2 22Z'])],
+  agenda: [24, st(2, ['M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z', 'M16 2v4M8 2v4M3 10h18'])],
+  image: [24, st(2, ['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z', 'M9 7a2 2 0 1 1 0 4a2 2 0 0 1 0-4Z', 'M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21'])],
+  crayon: [24, st(2, ['M12 20h9', 'M16.4 3.6a2 2 0 0 1 3 3L7.4 18.6 3 20l1.4-4.4Z'])],
   send: [18, st(1.5, ['M16.5 1.5L8.25 9.75', 'M16.5 1.5L11.25 16.5L8.25 9.75L1.5 6.75L16.5 1.5Z'])],
 };
 export const ic = (n, t = ICONES[n][0]) => `<svg class="ic" width="${t}" height="${t}" viewBox="0 0 ${ICONES[n][0]} ${ICONES[n][0]}" aria-hidden="true">${ICONES[n][1]}</svg>`;
 export const cadenas = '<svg class="ic" width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M9 6H3C1.89543 6 1 6.89543 1 8V11.5C1 12.6046 1.89543 13.5 3 13.5H9C10.1046 13.5 11 12.6046 11 11.5V8C11 6.89543 10.1046 6 9 6Z" fill="#8C8A96"/><path d="M3.19995 6V4.3C3.19995 3.55739 3.49495 2.8452 4.02005 2.3201C4.54515 1.795 5.25734 1.5 5.99995 1.5C6.74256 1.5 7.45475 1.795 7.97985 2.3201C8.50495 2.8452 8.79995 3.55739 8.79995 4.3V6" stroke-width="1.6" stroke="#8C8A96" fill="none"/></svg>';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-export const cote = (n) => `× ${String(n).replace('.', ',')}`;
+export const cote = (n) => `×\u00a0${String(n).replace('.', ',')}`;
 export const pts = (n) => `${n} pt${Math.abs(n) > 1 ? 's' : ''}`;
 export const signe = (n) => (n >= 0 ? `+${n}` : `−${-n}`);
 export const logo = '<span class="logo">front row<i></i></span>';
-export const img = (src, cls = '', alt = '') => `<img src="assets/${src}.webp" class="${cls}" alt="${alt}">`;
-/** « Monaco » → « de Monaco », « Italie » → « d'Italie » */
-export const de = (n) => (/^[AEIOUÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+export const img = (src, cls = '', alt = '') => `<img src="${RACINE}assets/${src}.webp" class="${cls}" alt="${alt}">`;
+/** « Monaco » → « de Monaco », « Italie » → « d'Italie », « Japon » → « du Japon » */
+export const de = (n) => (n === 'États-Unis' ? `des ${n}` : ['Portugal', 'Japon', 'Canada', 'Brésil', 'Qatar', 'Mexique'].includes(n) ? `du ${n}` : /^[AEIOUÉ]/.test(n) ? `d'${n}` : `de ${n}`);
 
 export const rond = (icone, attr, label, cls = '') => `<button class="rond ${cls}" ${attr} aria-label="${label}">${ic(icone, 20)}</button>`;
 export const retour = (vers) => rond('chev', vers ? `data-go="${vers}"` : 'data-a="retour"', 'Retour');
@@ -45,8 +51,22 @@ export const initiale = (nom, c, cls = '') => `<span class="ini ${c} ${cls}">${e
 export const avatarPilote = (id) => `<span class="ini pil" style="background:${ECU[PIL[id].e].c}">${PIL[id].nom[0]}</span>`;
 export const inter = (on, action, v, label) => `<button class="inter" role="switch" aria-checked="${!!on}" aria-label="${label}" data-a="${action}" data-v="${v}"><i></i></button>`;
 
-const NAV = [['accueil', 'house', 'Accueil'], ['calendrier', 'flag', 'La saison'], ['grilles', 'trophy', 'Mes grilles'], ['actu', 'news', 'Actu F1'], ['profil', 'user', 'Profil']];
-export const nav = (actif) => `<nav class="nav">${NAV.map(([r, i, l]) => `<button data-go="${r}" aria-label="${l}" ${r === actif ? 'aria-current="page"' : ''}>${ic(i, 22)}</button>`).join('')}</nav>`;
+const NAV = [['accueil', 'house', 'Accueil'], ['groupes', 'trophy', 'Groupes'], ['parier', 'plus', 'Nouveau pari ou modifier'], ['chat', 'chat', 'Chat'], ['profil', 'user', 'Profil']];
+export const nav = (actif, nonLus = 0) => `<nav class="nav" aria-label="Navigation">${NAV.map(([r, i, l]) => `<button data-go="${r}" class="${r === 'parier' ? 'ajout' : ''}" aria-label="${l}${r === 'chat' && nonLus ? `, ${nonLus} non lu${nonLus > 1 ? 's' : ''}` : ''}" ${r === actif ? 'aria-current="page"' : ''}>${ic(i, r === 'parier' ? 26 : 22)}${r === 'chat' && nonLus ? `<em>${nonLus > 9 ? '9+' : nonLus}</em>` : ''}</button>`).join('')}</nav>`;
+
+/** Réduit n'importe quelle image en vignette carrée, assez légère pour être gardée avec le profil ou le groupe. */
+export async function vignette(fichier, cote = 192) {
+  let im;
+  try { im = await createImageBitmap(fichier); } catch { throw new Error("Cette image n'est pas lisible. Essaie en JPG ou PNG."); }
+  const c = document.createElement('canvas'), k = Math.min(im.width, im.height);
+  c.width = c.height = cote;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, cote, cote);
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(im, (im.width - k) / 2, (im.height - k) / 2, k, k, 0, 0, cote, cote);
+  const w = c.toDataURL('image/webp', 0.82);
+  return w.startsWith('data:image/webp') ? w : c.toDataURL('image/jpeg', 0.82);
+}
 
 export function frise(mult, avant, petit = false) {
   const pas = [[3, 'GP 1'], [2, 'GP 6'], [1.5, 'Été'], [1, 'Après']];
@@ -168,7 +188,7 @@ export async function story({ titre, grand, sous, lignes = [], mascotte = 'eupho
   const x = c.getContext('2d');
   await Promise.all(['800 60px "Plus Jakarta Sans"', '500 40px "Plus Jakarta Sans"'].map((f) => document.fonts.load(f)));
   const im = new Image();
-  im.src = `assets/mascotte/${mascotte}.webp`;
+  im.src = `${RACINE}assets/mascotte/${mascotte}.webp`;
   await im.decode();
   const txt = (t, y, taille, couleur, poids = 800, max = 920) => {
     x.font = `${poids} ${taille}px "Plus Jakarta Sans"`;
