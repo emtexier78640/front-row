@@ -1,14 +1,14 @@
 # Ce qu'il te reste à faire
 
-Le site, l'appli et le serveur sont codés. Il reste ce que toi seule peux faire : créer des comptes, régler des accès, décider. Prends les étapes dans l'ordre. L'étape 1 suffit pour montrer le projet, les étapes 1 à 4 pour jouer vraiment entre potes.
+Le site, l'appli et le serveur sont codés. Il reste ce que toi seule peux faire : créer des comptes, régler des accès, décider. Prends les étapes dans l'ordre. Le site suffit pour montrer le projet. Les étapes 2 à 4 servent à jouer vraiment entre potes.
 
-## 1. Mettre le site en ligne (5 minutes, gratuit)
+## 1. Le site est en ligne
 
-- [ ] Ouvre **Settings > Pages** dans le dépôt GitHub.
-- [ ] Source : **Deploy from a branch**. Branche : **main**, dossier **/ (root)**. Puis **Save**.
-- [ ] Attends une ou deux minutes, puis ouvre :
-  - le site vitrine : `https://emtexier78640.github.io/front-row/`
-  - l'appli : `https://emtexier78640.github.io/front-row/app/`
+GitHub Pages est activé : chaque envoi sur `main` met le site à jour en une ou deux minutes.
+
+- Le site vitrine : https://emtexier78640.github.io/front-row/
+- L'appli : https://emtexier78640.github.io/front-row/app/
+
 - [ ] Teste sur ton téléphone, puis « Ajouter à l'écran d'accueil ».
 
 À ce stade l'appli est en **mode démo** : joueurs fictifs, arrivée simulée, données gardées sur chaque appareil.
