@@ -34,7 +34,8 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt
 export const cote = (n) => `×\u00a0${String(n).replace('.', ',')}`;
 export const pts = (n) => `${n} pt${Math.abs(n) > 1 ? 's' : ''}`;
 export const signe = (n) => (n >= 0 ? `+${n}` : `−${-n}`);
-export const logo = '<span class="logo">front row<i></i></span>';
+export const logo = `<span class="logo"><img src="${RACINE}assets/logo/ligne-sombre.svg" alt="Front Row"></span>`;
+export const logoBloc = `<span class="logo"><img src="${RACINE}assets/logo/bloc-sombre.svg" alt="Front Row"></span>`;
 export const img = (src, cls = '', alt = '') => `<img src="${RACINE}assets/${src}.webp" class="${cls}" alt="${alt}">`;
 /** « Monaco » → « de Monaco », « Italie » → « d'Italie », « Japon » → « du Japon » */
 export const de = (n) => (n === 'États-Unis' ? `des ${n}` : ['Portugal', 'Japon', 'Canada', 'Brésil', 'Qatar', 'Mexique'].includes(n) ? `du ${n}` : /^[AEIOUÉ]/.test(n) ? `d'${n}` : `de ${n}`);
@@ -189,7 +190,9 @@ export async function story({ titre, grand, sous, lignes = [], mascotte = 'eupho
   await Promise.all(['800 60px "Plus Jakarta Sans"', '500 40px "Plus Jakarta Sans"'].map((f) => document.fonts.load(f)));
   const im = new Image();
   im.src = `${RACINE}assets/mascotte/${mascotte}.webp`;
-  await im.decode();
+  const lg = new Image();
+  lg.src = `${RACINE}assets/logo/ligne-sombre.svg`;
+  await Promise.all([im.decode(), lg.decode()]);
   const txt = (t, y, taille, couleur, poids = 800, max = 920) => {
     x.font = `${poids} ${taille}px "Plus Jakarta Sans"`;
     x.fillStyle = couleur;
@@ -197,8 +200,8 @@ export async function story({ titre, grand, sous, lignes = [], mascotte = 'eupho
   };
   x.fillStyle = '#1c1b21'; x.fillRect(0, 0, 1080, 1920);
   x.textAlign = 'center';
-  txt('front row', 190, 76, '#fff');
-  x.fillStyle = '#ffe04a'; x.beginPath(); x.arc(540 + x.measureText('front row').width / 2 + 18, 182, 13, 0, 7); x.fill();
+  const hl = 560 * lg.height / lg.width;
+  x.drawImage(lg, 260, 160 - hl / 2, 560, hl);
   x.globalCompositeOperation = 'lighten'; x.drawImage(im, 240, 270, 600, 600); x.globalCompositeOperation = 'source-over';
   txt(titre, 980, 62, '#fff');
   if (grand) txt(grand, 1190, 190, '#ffe04a');

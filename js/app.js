@@ -6,7 +6,7 @@ import * as Sy from './sync.js';
 import { CONFIG } from './config.js';
 import { MISE_MIN, miseMax, gain, multiplicateur, scoreChampionnat, compterF1, humeur } from './scoring.js';
 import { simulerGP, scorePote, depouiller } from './simulation.js';
-import { ic, cadenas, esc, cote, pts, signe, logo, img, de, rond, entete, info, bouton, onglets, initiale, avatarPilote, inter, nav, frise, feuille, fermer, toast, choisir, norm, triable, ligneTri, story, copier, vignette, RACINE } from './ui.js';
+import { ic, cadenas, esc, cote, pts, signe, logo, logoBloc, img, de, rond, entete, info, bouton, onglets, initiale, avatarPilote, inter, nav, frise, feuille, fermer, toast, choisir, norm, triable, ligneTri, story, copier, vignette, RACINE } from './ui.js';
 import qrcode from './vendor/qrcode.mjs';
 
 const app = document.getElementById('app');
@@ -58,7 +58,7 @@ function brouillon(s = U.seance) {
 // ============ Écrans ============
 const E = {};
 
-E.splash = () => ({ sombre: true, html: `<div class="splash">${img('mascotte/base', 'fondu')}${logo}</div>`,
+E.splash = () => ({ sombre: true, html: `<div class="splash">${img('mascotte/base', 'fondu')}${logoBloc}</div>`,
   mount() { const t = setTimeout(() => go(S.onboarde ? 'accueil' : 'intro', true), 1300); return () => clearTimeout(t); } });
 
 const INTRO = [
