@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as S from '../js/scoring.js';
+import { PILOTES, PARIS, GPS, PIL } from '../js/data.js';
+import { simulerGP, depouiller } from '../js/simulation.js';
+
+const R = PILOTES.map((p) => p.id);
+const swap = (l, i, j) => { const c = [...l]; [c[i], c[j]] = [c[j], c[i]]; return c; };
+
+test('grille parfaite : (22×5 + 10 + 15) × 2', () => assert.equal(S.scoreGrille(R, R).total, 270));
+test('grille : une inversion en tête', () => assert.equal(S.scoreGrille(swap(R, 0, 1), R).total, 20 * 5 + 2 * 2));
+test('grille : inversion hors top 10, le × 2 reste', () => assert.equal(S.scoreGrille(swap(R, 20, 21), R).total, (20 * 5 + 4 + 25) * 2));
+test('podium', () => {
+  assert.equal(S.scorePodium(R.slice(0, 3), R).total, 43);
+  assert.equal(S.scorePodium([R[1], R[0], R[9]], R).total, 6);
+});
+test('qualifs', () => assert.equal(S.scoreQualifs({ ordre: R }, R).total, 10 + 8 + 20));
+test('sprint : moitié du barème course + 5', () => assert.equal(S.scoreSprint({ mode: 'grille', ordre: R }, R).total, 140));
+test('paris : exemples du Figma', () => {
+  assert.equal(S.gain(50, 2.4), 120);
+  assert.equal(S.gain(50, 1.6), 80);
+  assert.equal(S.miseMax(420), 126);
+  assert.equal(S.miseMax(0, S.OFFERTS), 50);
+});
+test('précocité : ×3, ×2 avant le 6e GP, ×1,5 avant la pause, ×1', () =>
+  assert.deepEqual([0, 1, 4, 5, 7, 12, 13, 20].map((n) => S.multiplicateur(n)), [3, 2, 2, 1.5, 1.5, 1.5, 1, 1]));
+test('championnats', () => {
+  assert.equal(S.scoreChampionnat(['a', 'c', 'b'], ['a', 'b', 'c'], 'pilotes', 1.5), 165);
+  assert.equal(S.scoreChampionnat(['a', 'b'], ['a', 'b'], 'constructeurs'), 96);
+});
+test("saison d'après : baquets, duo, rookie, officiels sans points", () => {
+  const res = { x: ['a', 'b'], y: ['c', 'd'] };
+  assert.equal(S.scoreGrilleSuivante({ x: ['b', 'a'], y: ['c', null] }, res), 40);
+  assert.equal(S.scoreGrilleSuivante({ x: ['a', 'b'] }, res, { x: ['a', 'b'] }), 0);
+  assert.equal(S.scoreGrilleSuivante({ y: ['d', 'z'] }, res, {}, ['d']), 25);
+});
+test('données : 24 GP, 10 Sprints, 22 pilotes, 22 paris', () => {
+  assert.equal(GPS.length, 24);
+  assert.equal(GPS.filter((g) => g.s).length, 10);
+  assert.equal(R.length, 22);
+  assert.equal(PARIS.length, 22);
+});
+test('simulation : classements complets et tous les paris dépouillables', () => {
+  for (let i = 0; i < 300; i++) {
+    const r = simulerGP(true);
+    for (const l of [r.course, r.qualifs, r.sprint]) assert.equal(new Set(l).size, 22);
+    for (const p of PARIS) for (const g of [p.gagne(r)].flat()) if (g) assert.ok(p.o.some((o) => o.id === g), `${p.id} → ${g}`);
+    assert.ok(PIL[r.plusGrosGain]);
+  }
+});
+test('dépouillement : le net retire la mise, sauf la part offerte', () => {
+  const r = { ...simulerGP(true), safetyCar: true, vsc: false };
+  const d = depouiller({ calls: {}, bonus: {}, paris: [{ id: 'sc', opt: 'oui', mise: 50, cote: 1.6, offert: 50 }, { id: 'vsc', opt: 'oui', mise: 20, cote: 2, offert: 0 }] }, r);
+  assert.equal(d.retour, 80);
+  assert.equal(d.net, 60);
+});
