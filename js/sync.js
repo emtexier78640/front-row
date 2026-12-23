@@ -61,7 +61,7 @@ export async function tirer() {
   faits.forEach((r) => { ajouterRemplacants(r.remplacants); compterF1(pointsF1, r); });
   const champ = (t) => (e.saison[t] ? { ordre: e.saison[t].data, mult: +e.saison[t].mult } : null);
   Object.assign(S, {
-    onboarde: true, prefere: e.prefere, ecurie: e.ecurie, pseudo: e.pseudo, photo: imageSure(e.photo), casque: e.casque, solde: e.solde, points: e.points, manche: e.manche, zone: e.zone, pointsF1,
+    onboarde: true, prefere: e.prefere, ecurie: e.ecurie, pseudo: e.pseudo, photo: imageSure(e.photo), casque: e.casque, solde: e.solde, points: e.points, manche: e.manche, zone: e.zone, bloques: e.bloques || [], pointsF1,
     semaine: { calls: { qualifs, sprint, course }, paris: e.paris.map((x) => ({ ...x, cote: +x.cote })), pose: !!(qualifs || sprint || course), offerts: OFFERTS - e.paris.reduce((t, x) => t + x.offert, 0), deadline: e.cloture ? Date.parse(e.cloture) : 0 },
     champ: { pilotes: champ('pilotes'), constructeurs: champ('constructeurs') },
     grille28: e.saison.grille28 ? { sieges: e.saison.grille28.data, mult: +e.saison.grille28.mult } : null,

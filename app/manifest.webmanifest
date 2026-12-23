@@ -1,7 +1,7 @@
 {
   "name": "Front Row",
   "short_name": "Front Row",
-  "description": "Le prono F1 entre potes",
+  "description": "Le prono Grand Prix entre potes",
   "lang": "fr",
   "start_url": "./",
   "display": "standalone",

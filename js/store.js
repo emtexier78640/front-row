@@ -27,7 +27,7 @@ const groupesDemo = () => [
       { h: heure('09:20'), de: 'moi', t: "Je tente Leclerc P1. Faut bien que quelqu'un y croie." },
       { h: heure('09:31'), de: 'Inès', call: ['norris', 'leclerc', 'verstappen'], ose: 3, jamais: 2 },
       { h: heure('09:42'), de: 'Malo', t: 'Rappel : celui qui finit dernier paie les croissants.' }] },
-  { id: 'coloc', nom: 'Coloc F1', emoji: '🛋️', image: null, mien: false, code: 'FR-C0LC', enjeu: '', regles: { sprint: true }, lu: 0,
+  { id: 'coloc', nom: 'La coloc', emoji: '🛋️', image: null, mien: false, code: 'FR-C0LC', enjeu: '', regles: { sprint: true }, lu: 0,
     membres: [moi(96, 24), pote('Hélène', 'russell', 88, 14), pote('Lou', 'gasly', 71, 9), pote('Idris', 'bearman', 64, 16), pote('Zoé', 'alonso', 39, 5)],
     chat: [{ h: heure('18:05'), de: 'Lou', t: 'Le perdant de Monaco fait la vaisselle.' }] },
 ];
@@ -38,7 +38,7 @@ function initial() {
   const s = {
     onboarde: false, pseudo: '', photo: null, casque: 'content', interets: [], prefere: null, ecurie: null, manche: EN_LIGNE ? 0 : 7, solde: EN_LIGNE ? 0 : 420, points: EN_LIGNE ? 0 : 138,
     semaine: semaine(), resultats: [], avant: EN_LIGNE ? [] : passe(138, 24), champ: { pilotes: null, constructeurs: null }, grille28: null,
-    groupes: EN_LIGNE ? [] : groupesDemo(), zone: null, joueurs: [], reglages: { rappel: true, resultats: true, messages: true },
+    groupes: EN_LIGNE ? [] : groupesDemo(), bloques: [], zone: null, joueurs: [], reglages: { rappel: true, resultats: true, messages: true },
     pointsF1: Object.fromEntries(PILOTES.map((p) => [p.id, 0])), notifsLues: false, reactions: {}, session: null,
   };
   if (!EN_LIGNE) for (let i = 0; i < s.manche; i++) compterF1(s.pointsF1, simulerGP(GPS[i].s));

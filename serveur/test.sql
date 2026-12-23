@@ -53,6 +53,25 @@ update grand_prix set cloture = now() - interval '1 hour' where manche = 0;
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 select pg_temp.refuse('select poser(''course'', ''{}'')', 'Trop tard');
 select pg_temp.refuse('select annuler_pari(''sc'')', 'Trop tard');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select ecrire(:'g', 'Espèce de C0NNARD, va dans la pédale ! Dispute réputée, putain de virage');
+select pg_temp.refuse('select enregistrer_profil(''sale pute'', null, ''malin'')', 'blesser');
+select pg_temp.refuse('select creer_groupe(''Les encul3s'', ''x'', null, ''{}'')', 'blesser');
+do $$ declare t text := etat()->'groupes'->0->'chat'->-1->>'t'; begin if t <> 'Espèce de •••, va dans la pédale ! Dispute réputée, putain de virage' then raise exception 'Filtre : %', t; end if; end $$;
+-- Hugo bloque Léa : ses messages et sa photo disparaissent pour Hugo seulement, puis reviennent
+select pg_temp.refuse('select bloquer(''00000000-0000-0000-0000-00000000000c'', true)', 'introuvable');
+select pg_temp.refuse('select bloquer(''00000000-0000-0000-0000-00000000000b'', true)', 'introuvable');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a'; select ecrire(:'g', 'coucou de Léa');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+create function pg_temp.voit() returns boolean language sql as $$ select (etat()->'groupes'->0->'chat')::text like '%coucou de Léa%' $$;
+do $$ begin
+  if not pg_temp.voit() then raise exception 'Message absent avant blocage'; end if;
+  perform bloquer('00000000-0000-0000-0000-00000000000a', true, true);
+  if pg_temp.voit() or jsonb_array_length(etat()->'bloques') <> 1 then raise exception 'Blocage sans effet'; end if;
+  perform bloquer('00000000-0000-0000-0000-00000000000a', false);
+  if not pg_temp.voit() then raise exception 'Déblocage sans effet'; end if;
+end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 set role service_role;
 select cloturer(0, '{"course":[]}', '[{"joueur":"00000000-0000-0000-0000-00000000000a","total":40,"sprint":7,"credit":64,"data":{"total":40}}]');
 select pg_temp.refuse('select cloturer(0, ''{}'', ''[]'')', 'déjà dépouillé');

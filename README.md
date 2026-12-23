@@ -1,6 +1,6 @@
 # Front Row
 
-Le prono F1 entre potes : tu poses tes pronos avant chaque Grand Prix, tu suis ton groupe, tout se joue en points, jamais en argent.
+Le prono Grand Prix entre potes : tu poses tes pronos avant chaque Grand Prix, tu suis ton groupe, tout se joue en points, jamais en argent.
 
 - **Site vitrine** : `index.html`
 - **Appli** : `app/`, installable sur téléphone, avec un mode démo et un mode en ligne

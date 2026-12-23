@@ -41,6 +41,14 @@ const icone = (g, cls = '') => `<span class="icone ${cls}">${g.image ? `<img src
 const totalNonLus = () => S.groupes.reduce((t, g) => t + nonLus(g), 0);
 const menu = (actif) => nav(actif, totalNonLus());
 /** Envoie au serveur, puis relit l'état. En démo, rien à faire : tout est déjà enregistré ici. */
+const bloque = (id) => S.bloques?.find((b) => b.id === id);
+function bloquer(id, oui, signaler = false) {
+  const nom = S.groupes.flatMap((g) => g.membres).find((m) => m.id === id)?.nom || bloque(id)?.nom;
+  S.bloques = (S.bloques || []).filter((b) => b.id !== id);
+  if (oui) { S.bloques.push({ id, nom }); if (!EN_LIGNE) S.groupes.forEach((g) => { g.chat = g.chat.filter((m) => m.sys || m.de !== nom); g.lu = Math.min(g.lu || 0, g.chat.length); }); }
+  save(); fermer(); rendre(); toast(oui ? `Tu as bloqué ${nom}${signaler ? ', signalement envoyé' : ''}` : `Tu as débloqué ${nom}`);
+  return pousser('bloquer', { p_joueur: id, p_oui: oui, p_signaler: signaler });
+}
 async function pousser(fn, ...args) {
   if (!EN_LIGNE) return true;
   try { await Sy.appel(fn, ...args); await Sy.tirer(); rendre(); return true; }
@@ -76,7 +84,7 @@ E.intro = () => {
   const [m, t, d, carte] = INTRO[U.etape], dernier = U.etape === INTRO.length - 1;
   const gpTuto = GPS.find((g) => g.nom === 'Monaco');
   const visuel = m ? `<div class="scene">${perso(m)}</div><section class="carte-tuto">${carte()}</section>`
-    : `<section class="gp-tuto" ${fond(gpTuto, '#1c1b2199, #1c1b2100 26%, #1c1b2100 45%, #1c1b21 97%')}><small>${gpTuto.dates}</small><b>${gpTuto.nom}</b><div class="faits lilas"><div><b>${gpTuto.tours}</b>tours</div><div><b>${gpTuto.virages}</b>virages</div><div><b>Oui</b>Sprint</div></div><div class="lr"><span class="qui">Monaco passe au Sprint<small>Actu F1 · pour la première fois</small></span></div></section>`;
+    : `<section class="gp-tuto" ${fond(gpTuto, '#1c1b2199, #1c1b2100 26%, #1c1b2100 45%, #1c1b21 97%')}><small>${gpTuto.dates}</small><b>${gpTuto.nom}</b><div class="faits lilas"><div><b>${gpTuto.tours}</b>tours</div><div><b>${gpTuto.virages}</b>virages</div><div><b>Oui</b>Sprint</div></div><div class="lr"><span class="qui">Monaco passe au Sprint<small>Actu · pour la première fois</small></span></div></section>`;
   return { sombre: true, html: `${progres(U.etape + 1)}<button class="lien passer" data-go="inscription/1">Passer</button><div class="corps tuto t${U.etape + 1}">${visuel}<h1>${t}</h1><p>${d}</p></div>
     <footer class="pied">${bouton(dernier ? "C'est parti" : 'Suivant', 'data-a="introSuivant"')}</footer>`,
     mount(el) {
@@ -108,7 +116,7 @@ E.inscription = ([etape]) => {
     return { ...ecran(S.photo ? `<img class="ma-photo" src="${S.photo}" alt="">` : perso(S.casque), "C'est toi !",
       `<span class="etiquette">Ton image</span><div class="images">${choix.map((c) => `<button type="button" data-a="prendreCasque" data-v="${c}" aria-label="${CAND[c]?.nom || 'La mascotte'}" aria-pressed="${!S.photo && S.casque === c}">${tete(c)}</button>`).join('')}<button type="button" data-a="tousPersos">Tous</button><label class="photo" aria-label="Choisir une photo">${ic('image', 20)}<input type="file" accept="image/*" data-image="profil"></label></div>
       <label class="champ"><span>Ton pseudo</span><input name="pseudo" maxlength="16" required autocomplete="nickname" placeholder="Léa" value="${esc(S.pseudo)}"></label>
-      <p class="gris petit">${EN_LIGNE ? 'Ni e-mail ni mot de passe pour commencer.' : 'Version démo : ton profil reste sur cet appareil.'}</p>`, suite('type="submit"')),
+      <p class="gris petit">${EN_LIGNE ? `Ni e-mail ni mot de passe. En continuant, tu acceptes les <a href="${RACINE}confidentialite.html#conduite" target="_blank" rel="noopener">règles de bonne conduite</a>.` : 'Version démo : ton profil reste sur cet appareil.'}</p>`, suite('type="submit"')),
     mount(el) { el.querySelector('[name=pseudo]').addEventListener('input', (e) => { S.pseudo = e.target.value.trim(); }); } };
   }
   return ecran(perso('euphorique'), 'Ce qui te fait vibrer', `<div class="etiquettes">${INTERETS.map((t) => `<button aria-pressed="${S.interets.includes(t)}" data-a="interet" data-v="${t}">${t}</button>`).join('')}</div>`, suite('data-a="entrer"', "C'est parti"));
@@ -326,12 +334,13 @@ E.chat = ([id]) => {
   if (!g) return { html: `<header class="entete titre"><h1>Chat</h1></header><div class="corps avec-nav">
     ${chatsRecents().map((x, k) => { const m = dernierMessage(x), n = nonLus(x); return `<button class="ligne-chat ${!k && m ? 'lilas' : ''}" data-go="chat/${x.id}">${icone(x)}<span class="qui">${esc(x.nom)}<small>${m ? esc(m.sys || `${auteur(m)} : ${m.t || 'a partagé son podium'}`) : "Personne n'a encore écrit"}</small></span><span class="quand">${heure(m?.h)}${n ? `<em>${n > 99 ? '99+' : n}</em>` : ''}</span></button>`; }).join('') || `<section class="carte-lilas entree-zone">${perso('content')}<b>Pas encore de chat</b><p>Chaque groupe a le sien. Crée ton groupe pour commencer.</p>${bouton('Créer un groupe', 'data-go="nouveau"', 'noir')}</section>`}</div>${menu('chat')}` };
   g.lu = nbMessages(g); save();
+  const photo = (q) => (q.id ? `<button class="qui-parle" data-a="joueur" data-v="${id}:${q.id}" aria-label="${esc(q.nom)}">${avatar({ ...q, id: '' })}</button>` : avatar({ id: '' }));
   const bulle = (m, i) => {
     if (m.sys) return `<p class="sys">${esc(m.sys)}</p>`;
     const mien = m.de === 'moi', qui = g.membres.find((x) => (m.auteur ? x.id === m.auteur : x.nom === m.de)) || {};
-    if (m.call) return `<div class="msg ${mien ? 'moi' : ''}">${mien ? '' : avatar({ ...qui, id: '' })}<div class="podium-chat"><b>${mien ? 'Ton podium' : `Le podium ${deQui(m.de)}`}</b>${trio(m.call.map((x) => PIL[x]?.id), 'mini')}</div></div>
+    if (m.call) return `<div class="msg ${mien ? 'moi' : ''}">${mien ? '' : photo(qui)}<div class="podium-chat"><b>${mien ? 'Ton podium' : `Le podium ${deQui(m.de)}`}</b>${trio(m.call.map((x) => PIL[x]?.id), 'mini')}</div></div>
       <div class="reac ${mien ? 'moi' : ''}">${[['ose', '🔥 Osé'], ['jamais', '🙈 Jamais']].map(([k, l]) => `<button aria-pressed="${m.vote === k}" data-a="voter" data-v="${id}:${i}:${k}">${l} ${m[k] || 0}</button>`).join('')}</div>`;
-    return `<div class="msg ${mien ? 'moi' : ''}">${mien ? `<div class="bulle">${esc(m.t)}</div>` : `${avatar({ ...qui, id: '' })}<button class="bulle" data-a="message" data-v="${id}:${i}"><small>${esc(m.de)}</small>${esc(m.t)}</button>`}</div>`;
+    return `<div class="msg ${mien ? 'moi' : ''}">${mien ? `<div class="bulle">${esc(m.t)}</div>` : `${photo(qui)}<button class="bulle" data-a="message" data-v="${id}:${i}"><small>${esc(m.de)}</small>${esc(m.t)}</button>`}</div>`;
   };
   return { html: `<header class="entete">${retour(S.groupes.length > 1 ? 'chat' : 'accueil')}<span class="titre-groupe">${icone(g, 'mini')}<h1>${esc(g.nom)}</h1></span><button class="compte noir" data-go="groupe/${id}">Classement</button></header>
     <div class="corps messages">${g.chat.map(bulle).join('') || '<p class="sys">Écris le premier message du groupe</p>'}</div>
@@ -380,7 +389,7 @@ E.actu = ([id]) => {
       ${a.url ? `<footer class="pied"><a class="btn" href="${a.url}" target="_blank" rel="noopener">Lire sur le site</a></footer>` : ''}` };
   }
   const f = U.filtreActu, [une, ...reste_] = f === 'Pour toi' ? pourToi() : ACTUS.filter((x) => x.cat === f);
-  return { html: `${entete('Actu F1', { vers: 'profil' })}<div class="corps"><div class="filtres">${['Pour toi', 'Pilotes', 'Écuries', 'Memes'].map((x) => `<button aria-pressed="${x === f}" data-a="filtreActu" data-v="${x}">${x}</button>`).join('')}</div>
+  return { html: `${entete('Actu', { vers: 'profil' })}<div class="corps"><div class="filtres">${['Pour toi', 'Pilotes', 'Écuries', 'Memes'].map((x) => `<button aria-pressed="${x === f}" data-a="filtreActu" data-v="${x}">${x}</button>`).join('')}</div>
     <button class="une" data-go="actu/${une.id}" style="background-image:linear-gradient(#1c1b2100 30%,#1c1b21ee),url('${RACINE}assets/${une.img}.webp')"><span>${une.gp && une.gp === gp()?.nom ? 'Cette semaine' : une.cat}</span><b>${une.titre}</b></button>
     ${reste_.map((x) => `<button class="actu" data-go="actu/${x.id}">${img(x.img)}<span><small>${x.cat}</small>${x.titre}</span></button>`).join('')}</div>` };
 };
@@ -423,7 +432,7 @@ E.reglages = () => {
   return { html: `${entete('Réglages', { vers: 'profil' })}<div class="corps"><button class="carte-moi" data-a="modifier">${avatar({ id: 'moi' })}<span class="qui">${esc(moi())}<small>${[PIL[S.prefere]?.nom, ECU[S.ecurie]?.nom].filter(Boolean).join(' · ') || 'Pilote et écurie à choisir'}</small></span><em>Modifier</em></button>
     <h2 class="sur">Me prévenir</h2><div class="reglages">${ligne('Avant la fermeture', "Dans l'appli, tant que tu n'as rien posé", 'rappel')}${ligne('Mes points après la course', '', 'resultats')}${ligne('Les messages de mes groupes', '', 'messages')}</div>
     <h2 class="sur">Qui me voit</h2><div class="reglages"><div><span>Dans les classements<small>${S.zone ? `Monde, ${nomPays(S.zone.pays)}${S.zone.region ? `, ${esc(S.zone.region)}` : ''}` : 'Monde, Pays et Région'}</small></span>${inter(!!S.zone, S.zone ? 'zoneSortir' : 'zoneChoix', '', 'Dans les classements')}</div></div>
-    <h2 class="sur">Mon compte</h2><div class="reglages">${EN_LIGNE ? aller('Sauvegarder avec mon e-mail', 'email') : ''}${aller('Confidentialité', 'confidentialite')}${aller(EN_LIGNE ? 'Supprimer mon compte' : 'Effacer mes données', 'deconnecter', 'rouge')}</div></div>` };
+    <h2 class="sur">Mon compte</h2><div class="reglages">${EN_LIGNE ? aller('Sauvegarder avec mon e-mail', 'email') : ''}${aller('Joueurs bloqués', 'bloques')}${aller('Confidentialité et bonne conduite', 'confidentialite')}${aller(EN_LIGNE ? 'Supprimer mon compte' : 'Effacer mes données', 'deconnecter', 'rouge')}</div></div>` };
 };
 
 E.notifs = () => {
@@ -461,7 +470,7 @@ const REGLES = {
     ${T('Les mots à connaître', VOCAB)}`.replace('class="bareme"><h3>Les mots', 'class="bareme mots"><h3>Les mots'),
 };
 E.regles = () => ({ html: `${entete('Comment on gagne')}<div class="sous-entete">${onglets([['gp', 'Week-end'], ['evenements', 'Événements'], ['saison', 'Saison']], U.regles, 'regles')}</div>
-    <div class="corps"><section class="carte-lilas vise"><b>Plus tu vises juste, plus tu gagnes</b><span>Des points, jamais d'argent</span>${perso('malin')}</section>${REGLES[U.regles]()}</div>` });
+    <div class="corps"><section class="carte-lilas vise"><b>Plus tu vises juste, plus tu gagnes</b><span>Des points, jamais d'argent</span>${perso('malin')}</section>${REGLES[U.regles]()}<p class="gris petit centre">Jeu de fans, non officiel. Aucun lien avec la Formule 1, la FIA, les écuries ni les pilotes, dont les noms et les marques leur appartiennent.</p></div>` });
 
 // ============ Actions ============
 const poserPari = (delta) => { const u = U.pari; const max = miseMax(S.solde, S.semaine.offerts); u.mise = Math.max(MISE_MIN, Math.min(max, delta)); vueMise(); };
@@ -585,7 +594,24 @@ const A = {
     save(); rendre();
     pousser('voter', { p_message: m.id, p_choix: m.vote });
   },
-  message(v) { feuille(`<h2>Ce message</h2><p class="gris">${esc(groupe(v.split(':')[0]).chat[v.split(':')[1]].t)}</p>${bouton('Signaler et masquer', `data-a="signaler" data-v="${v}"`)}${bouton('Annuler', 'data-a="fermer"', 'contour')}`); },
+  message(v) {
+    const [g, i] = v.split(':'), m = groupe(g).chat[i], q = groupe(g).membres.find((x) => (m.auteur ? x.id === m.auteur : x.nom === m.de));
+    feuille(`<h2>Ce message</h2><p class="gris">${esc(m.t)}</p>${bouton('Signaler et masquer', `data-a="signaler" data-v="${v}"`)}${q ? bouton(`Bloquer ${esc(q.nom)}`, `data-a="joueur" data-v="${g}:${q.id}"`, 'contour') : ''}${bouton('Annuler', 'data-a="fermer"', 'contour')}`);
+  },
+  joueurs(v) {
+    const l = groupe(v).membres.filter((m) => m.id !== 'moi');
+    feuille(`<h2>Les joueurs</h2>${l.length ? `<p class="gris">Touche quelqu'un pour le bloquer ou le signaler.</p><div class="reglages">${l.map((m) => `<button data-a="joueur" data-v="${v}:${m.id}">${esc(m.nom)}<u>${bloque(m.id) ? 'Bloqué' : '›'}</u></button>`).join('')}</div>` : "<p class=\"gris\">Personne d'autre ici pour l'instant.</p>"}${bouton('Fermer', 'data-a="fermer"', 'contour')}`);
+  },
+  joueur(v) {
+    const [g, id] = v.split(':'), m = groupe(g).membres.find((x) => x.id === id);
+    if (bloque(id)) return A.debloquerDemande(id);
+    feuille(`<h2>Bloquer ${esc(m.nom)} ?</h2><p class="gris">Tu ne verras plus ses messages ni sa photo, dans aucun groupe. Son score reste au classement. Personne n'est prévenu.</p>${bouton('Bloquer', `data-a="bloquer" data-v="${id}"`)}${bouton('Bloquer et signaler', `data-a="bloquerSignaler" data-v="${id}"`, 'contour')}${bouton('Annuler', 'data-a="fermer"', 'contour')}`);
+  },
+  bloquer: (id) => bloquer(id, true),
+  bloquerSignaler: (id) => bloquer(id, true, true),
+  debloquer: (id) => bloquer(id, false),
+  debloquerDemande(id) { const b = bloque(id); feuille(`<h2>Débloquer ${esc(b.nom)} ?</h2><p class="gris">Tu reverras ses messages et sa photo.</p>${bouton('Débloquer', `data-a="debloquer" data-v="${id}"`)}${bouton('Annuler', 'data-a="fermer"', 'contour')}`); },
+  bloques: () => feuille(`<h2>Joueurs bloqués</h2>${S.bloques?.length ? `<div class="reglages">${S.bloques.map((b) => `<button data-a="debloquerDemande" data-v="${b.id}">${esc(b.nom)}<u>Débloquer</u></button>`).join('')}</div>` : '<p class="gris">Personne. Pour bloquer quelqu\'un, touche sa photo dans un chat.</p>'}${bouton('Fermer', 'data-a="fermer"', 'contour')}`),
   signaler(v) {
     const [g, i] = v.split(':'), [m] = groupe(g).chat.splice(i, 1);
     if (!EN_LIGNE) groupe(g).lu = groupe(g).chat.length;
@@ -604,7 +630,7 @@ const A = {
   emoji(v) { U.nouvelle.image = null; if (v) U.nouvelle.emoji = v; fermer(); rendre(); },
   menuGroupe(v) {
     const g = groupe(v);
-    feuille(`<h2>${esc(g.nom)}</h2>${g.mien ? bouton("Changer le nom ou l'image", `data-go="nouveau/${v}"`) : ''}${bouton('Inviter', `data-go="inviter/${v}"`, 'lilas')}${bouton('Ouvrir le chat', `data-go="chat/${v}"`, 'lilas')}${bouton('Quitter le groupe', `data-a="quitter" data-v="${v}"`, 'contour')}`);
+    feuille(`<h2>${esc(g.nom)}</h2>${g.mien ? bouton("Changer le nom ou l'image", `data-go="nouveau/${v}"`) : ''}${bouton('Inviter', `data-go="inviter/${v}"`, 'lilas')}${bouton('Ouvrir le chat', `data-go="chat/${v}"`, 'lilas')}${bouton('Bloquer ou signaler un joueur', `data-a="joueurs" data-v="${v}"`, 'contour')}${bouton('Quitter le groupe', `data-a="quitter" data-v="${v}"`, 'contour')}`);
   },
   quitter: (v) => feuille(`<div class="scene">${perso('triste')}</div><h2 class="centre">Quitter ${esc(groupe(v).nom)} ?</h2><p class="gris centre">Tu ne verras plus son classement ni son chat.</p>${bouton('Quitter', `data-a="quitterOui" data-v="${v}"`)}${bouton('Rester', 'data-a="fermer"', 'contour')}`),
   async quitterOui(v) { if (EN_LIGNE && !await pousser('quitter', { p_groupe: v })) return; S.groupes = S.groupes.filter((g) => g.id !== v); save(); go('groupes', true); },
@@ -613,7 +639,7 @@ const A = {
     const g = groupe(v), text = `Rejoins « ${g.nom} » sur Front Row, code ${g.code}`;
     if (!await partager({ text, url: lien(g) })) copier(`${text} : ${lien(g)}`, 'Message copié');
   },
-  storyInvite: (v) => story({ gp: gp()?.img || 'monaco', mascotte: 'content', titre: groupe(v).nom, grand: groupe(v).code, sous: "Entre ce code dans l'appli", phrase: 'Rejoins mon groupe', bas: 'Front Row, le prono F1 entre potes' }),
+  storyInvite: (v) => story({ gp: gp()?.img || 'monaco', mascotte: 'content', titre: groupe(v).nom, grand: groupe(v).code, sous: "Entre ce code dans l'appli", phrase: 'Rejoins mon groupe', bas: 'Front Row, le prono Grand Prix entre potes' }),
   storyCall: (s) => story({ gp: gp().img, titre: { course: 'Mon podium', sprint: 'Ma Sprint', qualifs: 'Mes qualifs' }[s], droite: gp().nom, trio: S.semaine.calls[s].ordre.slice(0, 3), phrase: 'Tu fais mieux ?', bas: signature() }),
   storyResultat(v) { const r = S.resultats[v], g = GPS[r.manche]; story({ gp: g.img, mascotte: r.humeur, titre: 'Mes points', droite: g.nom, grand: signe(r.total), sous: r.total > 0 ? 'Et toi, tu as fait combien ?' : 'La prochaine sera la bonne', phrase: `${g.nom}, c'est fini`, bas: signature() }); },
   storyGrille(v) { const g = groupe(v), m = maPlace(g), p = classement(g)[0]; story({ gp: (gp() || GPS.at(-1)).img, mascotte: m.place === 1 ? 'euphorique' : 'malin', titre: g.nom, grand: rang(m.place), sous: m.place === 1 ? `${pts(m.total)}, je mène` : `à ${pts(p.total - m.total)} de la tête`, phrase: m.place === 1 ? 'Qui me rattrape ?' : 'Je remonte', bas: `Rejoins-moi : ${g.code}` }); },
@@ -630,7 +656,7 @@ const A = {
 const fichier = (cible, t) => `<label class="btn fichier">${ic('image', 20)}${t}<input type="file" accept="image/*" data-image="${cible}"></label>`;
 async function enregistrerProfil() { if (EN_LIGNE && Sy.connecte()) try { await Sy.profil(); } catch (e) { toast(e.message); } }
 function purger() { Object.assign(U, { brouillon: {}, ordreChamp: {}, g28: null, pari: null, nouvelle: null, mode: null, siege: null, filtreParis: 'une', rangs: {}, zone: null }); }
-const signature = () => (S.groupes[0]?.mien ? `Rejoins-moi : ${S.groupes[0].code}` : 'Front Row, le prono F1 entre potes');
+const signature = () => (S.groupes[0]?.mien ? `Rejoins-moi : ${S.groupes[0].code}` : 'Front Row, le prono Grand Prix entre potes');
 
 function jouerArrivee() {
   const w = S.semaine, r = simulerGP(gp().s), d = depouiller(w, r);
