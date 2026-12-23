@@ -41,6 +41,8 @@ export const PILOTES = [
   p('bottas', 'Valtteri', 'Bottas', 'cadillac', 72),
 ];
 export const PIL = Object.fromEntries(PILOTES.map((x) => [x.id, x]));
+/** Pilotes de réserve vus dans un vrai résultat : { id: { nom, e } }. Connus de PIL pour l'affichage, absents de PILOTES : on ne parie pas dessus. */
+export const ajouterRemplacants = (l = {}) => { for (const [id, x] of Object.entries(l || {})) PIL[id] ??= { id, nom: String(x.nom).replace(/[<>&"']/g, ''), e: x.e, f: 0, reserve: true }; };
 export const ECU = Object.fromEntries(ECURIES.map((x) => [x.id, x]));
 
 // Calendrier 2027 annoncé par la F1 (Turquie sous réserve d'homologation). s = week-end Sprint.

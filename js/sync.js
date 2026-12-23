@@ -2,7 +2,7 @@
 import { CONFIG } from './config.js';
 import { S, save, EN_LIGNE } from './store.js';
 import { compterF1, OFFERTS } from './scoring.js';
-import { PILOTES } from './data.js';
+import { PILOTES, ajouterRemplacants } from './data.js';
 
 const CLE = 'front-row.session';
 let session = null;
@@ -58,7 +58,7 @@ export async function tirer() {
   const { qualifs = null, sprint = null, course = null } = e.pronos;
   const faits = e.resultats.map((r) => r.resultat);
   const pointsF1 = Object.fromEntries(PILOTES.map((p) => [p.id, 0]));
-  faits.forEach((r) => compterF1(pointsF1, r));
+  faits.forEach((r) => { ajouterRemplacants(r.remplacants); compterF1(pointsF1, r); });
   const champ = (t) => (e.saison[t] ? { ordre: e.saison[t].data, mult: +e.saison[t].mult } : null);
   Object.assign(S, {
     onboarde: true, prefere: e.prefere, ecurie: e.ecurie, pseudo: e.pseudo, photo: imageSure(e.photo), casque: e.casque, solde: e.solde, points: e.points, manche: e.manche, zone: e.zone, pointsF1,

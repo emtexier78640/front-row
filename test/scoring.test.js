@@ -57,7 +57,7 @@ test('dépouillement : le net retire la mise, sauf la part offerte', () => {
 
 // --- Robot des résultats ---
 const { traduire, bilans } = await import('../serveur/depouiller.mjs');
-const arrivee = R.map((id, i) => ({ position: `${i + 1}`, grid: `${i === 4 ? 12 : i + 1}`, laps: i > 19 ? `${40 - i}` : '57', status: i > 19 ? 'Retired' : 'Finished', time: i === 1 ? '+4.120' : undefined, FastestLap: { rank: i === 2 ? '1' : '5' }, Driver: { driverId: id === 'verstappen' ? 'max_verstappen' : id, familyName: PIL[id].nom }, Q3: `1:20.${100 + i * 50}` }));
+const arrivee = R.map((id, i) => ({ position: `${i + 1}`, grid: `${i === 4 ? 12 : i + 1}`, laps: i > 19 ? `${40 - i}` : '57', status: i > 19 ? 'Retired' : 'Finished', Time: i === 1 ? { time: '+4.120' } : undefined, FastestLap: { rank: i === 2 ? '1' : '5' }, Driver: { driverId: id === 'verstappen' ? 'max_verstappen' : id, familyName: PIL[id].nom }, Q3: `1:20.${100 + i * 50}` }));
 const evenements = { piloteDuJour: 'norris', penalites: ['gasly'], safetyCar: true, vsc: false, drapeauRouge: false, drapeauRougeQ: false, safetyCarSprint: null, pluie: false };
 test('robot : traduction des résultats officiels', () => {
   const r = traduire({ qualifs: arrivee, course: arrivee, sprint: null }, evenements);
@@ -65,6 +65,16 @@ test('robot : traduction des résultats officiels', () => {
   assert.deepEqual([r.abandons[0], r.meilleurTour, r.plusGrosGain, r.ecartCourse, r.sprint], [R[21], R[2], R[4], 4.12, null]);
   assert.ok(Math.abs(r.ecartPole - 0.05) < 1e-9);
   for (const p of PARIS.filter((x) => x.s !== 'Sprint')) assert.notEqual(p.gagne(r), undefined, p.id);
+});
+test('robot : un remplaçant garde sa place, un non-partant n\'est pas un abandon', () => {
+  const l = arrivee.map((x, i) => (i === 4 ? { ...x, Driver: { driverId: 'ryo_hirakawa', familyName: 'Hirakawa' }, Constructor: { constructorId: 'red_bull' } } : i === 21 ? { ...x, laps: '0', status: 'Did not start' } : x));
+  const r = traduire({ qualifs: l, course: l, sprint: null }, evenements);
+  assert.equal(r.course[4], 'hirakawa');
+  assert.deepEqual(r.remplacants, { hirakawa: { nom: 'Hirakawa', e: 'redbull' } });
+  assert.equal(r.course.length, 23); // le titulaire absent est classé après
+  assert.equal(r.abandons[0], R[20]);
+  for (const p of PARIS.filter((x) => x.s !== 'Sprint')) assert.notEqual(p.gagne(r), undefined, p.id);
+  assert.doesNotThrow(() => bilans({ gp: { manche: 23 }, passes: [r], pronos: [], mises: [], saison: [{ joueur: 'b', type: 'constructeurs', data: ['redbull'], mult: '1' }] }, r));
 });
 test('robot : bilans, et championnats au dernier GP seulement', () => {
   const r = traduire({ qualifs: arrivee, course: arrivee, sprint: null }, evenements);

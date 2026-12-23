@@ -45,7 +45,7 @@ function initial() {
   return s;
 }
 
-export const classementPilotes = () => Object.keys(S.pointsF1).sort((a, b) => S.pointsF1[b] - S.pointsF1[a] || PIL[b].f - PIL[a].f);
+export const classementPilotes = () => Object.keys(S.pointsF1).filter((id) => PIL[id] && !PIL[id].reserve).sort((a, b) => S.pointsF1[b] - S.pointsF1[a] || PIL[b].f - PIL[a].f);
 
 export function classementEcuries(points = S.pointsF1) {
   const t = Object.fromEntries(ECURIES.map((e) => [e.id, 0]));
