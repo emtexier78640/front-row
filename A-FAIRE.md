@@ -63,8 +63,8 @@ update grand_prix set cloture = '2027-06-04 16:00+02' where manche = 7;
 
 - [ ] **Confidentialité** : dans `confidentialite.html`, remplace les deux passages surlignés (ton nom, ton contact). À faire avant d'accueillir de vrais joueurs. En France, un moins de 15 ans a besoin de l'accord d'un parent.
 - [ ] **Mentions légales** : à ajouter si le site devient public.
-- [ ] **Modération** : un joueur peut signaler un message. Les signalements arrivent dans la table `signalements`, c'est à toi de les lire.
-- [ ] **Droits** : « F1 », « Grand Prix de… », les noms d'écuries et de pilotes sont des marques ou des noms protégés. Pour un projet d'école ou entre potes, le risque est faible. Avant une sortie publique, fais relire par quelqu'un dont c'est le métier.
+- [ ] **Modération** : le chat masque les mots les plus blessants, et chacun peut signaler un message ou bloquer un joueur. À toi de lire les signalements dans Supabase, **Table Editor** : `signalements` (messages) et `blocages`, colonne `signale` (joueurs). Pour compléter la liste de mots : fonction `motif_interdit` dans `serveur/schema.sql`.
+- [ ] **Droits** : « F1 » est retiré du nom, du site et de l'appli, et la mention « Jeu de fans, non officiel » est affichée. Restent les vrais noms de pilotes, d'écuries et de Grands Prix, et des casques inspirés des vrais. Entre potes, le risque est faible. Avant une sortie sur un magasin, demande une autorisation, fais relire par quelqu'un dont c'est le métier, ou passe à des noms inventés.
 - [ ] **Fiches des circuits** (`js/data.js`) : longueurs, tours et virages. Madrid est vérifié, les autres viennent de ma mémoire. À relire, surtout Istanbul et Portimão.
 - [ ] **Fermeture des pronos** : une seule par week-end, avant les premières qualifs. C'est la règle partout dans l'appli.
 - [ ] **Rookies 2028 et baquets « officiels »** : à relire.
@@ -99,6 +99,6 @@ npx cap open android
 
 **Pas encore développé, à prévoir avant les magasins :**
 
-- **Bloquer un joueur** : Apple le demande pour toute appli avec un chat. Aujourd'hui, on peut seulement signaler.
+- **Filtre des photos** : les images choquantes ne sont pas détectées, il faut les signaler. Bloquer un joueur, signaler et filtrer les mots, c'est fait.
 - **Notifications push** : les rappels s'affichent dans l'appli, pas sur l'écran verrouillé.
 - **Liens d'invitation** qui ouvrent directement l'appli installée. Pour l'instant ils ouvrent le site.
