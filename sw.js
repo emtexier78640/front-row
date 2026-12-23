@@ -1,5 +1,5 @@
 // Hors ligne : on prend toujours le réseau d'abord, et la dernière copie connue s'il ne répond pas.
-const CACHE = 'front-row-v5';
+const CACHE = 'front-row-v6';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((l) => Promise.all(l.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

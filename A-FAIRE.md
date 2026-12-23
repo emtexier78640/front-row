@@ -11,26 +11,26 @@ GitHub Pages est activé : chaque envoi sur `main` met le site à jour en une ou
 
 - [ ] Teste sur ton téléphone, puis « Ajouter à l'écran d'accueil ».
 
-À ce stade l'appli est en **mode démo** : joueurs fictifs, arrivée simulée, données gardées sur chaque appareil.
+## 2. Le serveur est branché (offre gratuite de Supabase)
 
-## 2. Brancher le serveur (30 minutes, offre gratuite de Supabase)
+Les comptes, les groupes, le chat et les classements sont réels et partagés. Pour revenir au mode démo, vide les deux premières lignes de `js/config.js`.
 
-C'est ce qui rend les comptes, les groupes, le chat et les classements réels et partagés.
-
-- [ ] Crée un compte et un projet sur [supabase.com](https://supabase.com). Choisis une région en Europe.
-- [ ] Dans **SQL Editor**, colle et lance `serveur/schema.sql`, puis `serveur/donnees.sql`.
-- [ ] Dans **Authentication**, autorise les **connexions anonymes** (*anonymous sign-ins*). Active aussi la protection anti-robots si le jeu devient public.
-- [ ] Dans les réglages d'API, copie l'adresse du projet et la clé **publique** (`anon` ou `publishable`) dans `js/config.js`.
-- [ ] Remplis aussi `site` : `https://emtexier78640.github.io/front-row/app/`
+- [x] Crée un compte et un projet sur [supabase.com](https://supabase.com). Choisis une région en Europe.
+- [x] Dans **SQL Editor**, colle et lance `serveur/schema.sql`, puis `serveur/donnees.sql`.
+- [x] Dans **Authentication**, autorise les **connexions anonymes** (*anonymous sign-ins*).
+- [ ] Active la protection anti-robots si le jeu devient public.
+- [x] Dans les réglages d'API, copie l'adresse du projet et la clé **publique** (`anon` ou `publishable`) dans `js/config.js`.
+- [x] Remplis aussi `site` : `https://emtexier78640.github.io/front-row/app/`
 
 > La clé `service_role` (ou `secret`) donne tous les droits. Ne la mets jamais dans `js/config.js`, ni dans aucun fichier du dépôt.
 
 Pour que les joueurs retrouvent leur compte sur un autre téléphone :
 
+- [ ] Dans **Authentication > URL Configuration**, mets `https://emtexier78640.github.io/front-row/app/` comme **Site URL**.
 - [ ] Dans les modèles d'e-mail, ajoute `{{ .Token }}` au modèle **Magic Link** : l'appli demande un code, pas un clic.
 - [ ] Branche un vrai service d'envoi d'e-mails (SMTP). Celui fourni par défaut est très limité.
 
-Test à faire : deux téléphones, un groupe, un message, un prono de chaque côté.
+Déjà testé avec deux joueurs dans un navigateur. Test à refaire : deux vrais téléphones, un groupe, un message, un prono de chaque côté.
 
 ## 3. Préparer les résultats (10 minutes, une fois)
 
@@ -75,7 +75,7 @@ update grand_prix set cloture = '2027-06-04 16:00+02' where manche = 7;
 L'appli marche déjà sur téléphone depuis le navigateur. Pour les magasins, la configuration Capacitor est prête, mais il faut ta machine et tes comptes.
 
 - [ ] Comptes : Apple Developer (99 $ par an) et Google Play Console (25 $ une fois).
-- [ ] Remplis `js/config.js` avant : sans serveur, ce serait une démo, et les magasins les refusent.
+- [x] Remplis `js/config.js` avant : sans serveur, ce serait une démo, et les magasins les refusent.
 - [ ] Choisis un identifiant définitif dans `capacitor.config.json` (`app.frontrow.prono` pour l'instant). Il ne se change plus après publication.
 - [ ] Installe Node, puis Android Studio et, sur Mac, Xcode. Ensuite :
 

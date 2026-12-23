@@ -64,5 +64,5 @@ do $$ declare e jsonb := etat(); begin
 end $$;
 select supprimer_compte();
 reset role;
-do $$ begin if exists (select 1 from profils where pseudo = 'Léa') or exists (select 1 from bilans) then raise exception 'Compte mal supprimé'; end if; end $$;
+do $$ begin if exists (select 1 from profils where pseudo = 'Léa') or exists (select 1 from bilans) then raise exception 'Compte mal supprimé'; end if;  if exists (select 1 from groupes g where not exists (select 1 from membres where groupe = g.id)) then raise exception 'Groupe vide oublié'; end if; end $$;
 truncate auth.users cascade; update grand_prix set resultat = null, cloture = '2027-03-12 00:00+00' where manche = 0;

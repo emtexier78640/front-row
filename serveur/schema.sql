@@ -89,7 +89,12 @@ end $$;
 create function public.choisir_zone(p_pays text, p_region text) returns void language sql security definer set search_path = public as
   $$ update profils set pays = p_pays, region = nullif(trim(p_region), '') where id = moi() $$;
 create function public.supprimer_compte() returns void language plpgsql security definer set search_path = public as
-  $$ begin delete from auth.users where id = auth.uid(); end $$;
+$$
+declare g uuid[] := array(select groupe from membres where joueur = auth.uid());
+begin
+  delete from auth.users where id = auth.uid();
+  delete from groupes where id = any (g) and not exists (select 1 from membres where groupe = groupes.id); -- plus personne dedans
+end $$;
 
 -- ---------- Pronos ----------
 create function public.poser(p_type text, p_data jsonb) returns void language plpgsql security definer set search_path = public as $$

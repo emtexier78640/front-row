@@ -1,7 +1,7 @@
-// Laisse vide : l'appli tourne en mode démo, sans serveur.
-// Remplis les deux premières lignes : comptes, groupes, chat et classements deviennent partagés (voir A-FAIRE.md).
+// Avec ces deux premières lignes, comptes, groupes, chat et classements sont partagés (voir A-FAIRE.md).
+// Vide-les pour revenir au mode démo, sans serveur.
 export const CONFIG = {
-  supabaseUrl: '', // https://xxxx.supabase.co
-  supabaseCle: '', // clé publique « anon » ou « publishable ». Jamais la clé « service_role » !
-  site: '', // adresse publique de l'appli, utile pour les liens d'invitation dans la version mobile
+  supabaseUrl: 'https://vvaldzeuamdwigvqrjzv.supabase.co', // https://xxxx.supabase.co
+  supabaseCle: 'sb_publishable_3ZWmRXK1p3unCSjY2wG90w_Ce9DMdxS', // clé publique « anon » ou « publishable ». Jamais la clé « service_role » !
+  site: 'https://emtexier78640.github.io/front-row/app/', // adresse publique de l'appli, utile pour les liens d'invitation dans la version mobile
 };
