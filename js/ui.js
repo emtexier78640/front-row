@@ -1,5 +1,5 @@
 // Briques d'interface : icônes du Figma, composants, feuille, toast, liste à glisser, story.
-import { PIL, ECU } from './data.js';
+import { CAND } from './data.js';
 
 export const RACINE = new URL('../', import.meta.url).href; // l'appli vit dans app/, les fichiers communs à la racine
 
@@ -19,13 +19,12 @@ const ICONES = {
   share: [20, st(1.66667, ['M3.33325 10V15.8333C3.33325 16.2754 3.50885 16.6993 3.82141 17.0118C4.13397 17.3244 4.55789 17.5 4.99992 17.5H14.9999C15.4419 17.5 15.8659 17.3244 16.1784 17.0118C16.491 16.6993 16.6666 16.2754 16.6666 15.8333V10', 'M6.66675 5.00001L10.0001 1.66667L13.3334 5.00001M10.0001 1.66667V13.3333'])],
   info: [20, st(1.66667, ['M17.5 10C17.5 14.1421 14.1421 17.5 10 17.5C5.85786 17.5 2.5 14.1421 2.5 10C2.5 5.85786 5.85786 2.5 10 2.5C14.1421 2.5 17.5 5.85786 17.5 10Z', 'M10 13.3333V10M10 6.66667H10.0083'])],
   plus: [20, st(1.66667, ['M10.0001 4.16669V15.8334M4.16675 10H15.8334'])],
-  search: [18, st(1.5, ['M13.5 8.25C13.5 11.1495 11.1495 13.5 8.25 13.5C5.35051 13.5 3 11.1495 3 8.25C3 5.35051 5.35051 3 8.25 3C11.1495 3 13.5 5.35051 13.5 8.25Z', 'M15.75 15.75L12.525 12.525'])],
   close: [20, st(1.66667, ['M15 5L5 15M5 5L15 15'])],
   chat: [24, st(2, ['M7.9 20A9 9 0 1 0 4 16.1L2 22Z'])],
   agenda: [24, st(2, ['M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z', 'M16 2v4M8 2v4M3 10h18'])],
   image: [24, st(2, ['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z', 'M9 7a2 2 0 1 1 0 4a2 2 0 0 1 0-4Z', 'M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21'])],
   crayon: [24, st(2, ['M12 20h9', 'M16.4 3.6a2 2 0 0 1 3 3L7.4 18.6 3 20l1.4-4.4Z'])],
-  send: [18, st(1.5, ['M16.5 1.5L8.25 9.75', 'M16.5 1.5L11.25 16.5L8.25 9.75L1.5 6.75L16.5 1.5Z'])],
+  envoi: [24, st(2.4, ['M12 19V5M6 11l6-6 6 6'])],
 };
 export const ic = (n, t = ICONES[n][0]) => `<svg class="ic" width="${t}" height="${t}" viewBox="0 0 ${ICONES[n][0]} ${ICONES[n][0]}" aria-hidden="true">${ICONES[n][1]}</svg>`;
 export const cadenas = '<svg class="ic" width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M9 6H3C1.89543 6 1 6.89543 1 8V11.5C1 12.6046 1.89543 13.5 3 13.5H9C10.1046 13.5 11 12.6046 11 11.5V8C11 6.89543 10.1046 6 9 6Z" fill="#8C8A96"/><path d="M3.19995 6V4.3C3.19995 3.55739 3.49495 2.8452 4.02005 2.3201C4.54515 1.795 5.25734 1.5 5.99995 1.5C6.74256 1.5 7.45475 1.795 7.97985 2.3201C8.50495 2.8452 8.79995 3.55739 8.79995 4.3V6" stroke-width="1.6" stroke="#8C8A96" fill="none"/></svg>';
@@ -34,22 +33,36 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt
 export const cote = (n) => `×\u00a0${String(n).replace('.', ',')}`;
 export const pts = (n) => `${n} pt${Math.abs(n) > 1 ? 's' : ''}`;
 export const signe = (n) => (n >= 0 ? `+${n}` : `−${-n}`);
-export const logo = `<span class="logo"><img src="${RACINE}assets/logo/ligne-sombre.svg" alt="Front Row"></span>`;
-export const logoBloc = `<span class="logo"><img src="${RACINE}assets/logo/bloc-sombre.svg" alt="Front Row"></span>`;
+/** En petit : le mot seul, d'une couleur. En grand : le logo avec le F en couleurs. */
+export const logo = `<span class="logo"><img src="${RACINE}assets/logo/mot-sombre.svg" alt="Front Row"></span>`;
+export const logoGrand = `<span class="logo grand"><img src="${RACINE}assets/logo/ligne-sombre.svg" alt="Front Row"></span>`;
 export const img = (src, cls = '', alt = '') => `<img src="${RACINE}assets/${src}.webp" class="${cls}" alt="${alt}">`;
 /** « Monaco » → « de Monaco », « Italie » → « d'Italie », « Japon » → « du Japon » */
 export const de = (n) => (n === 'États-Unis' ? `des ${n}` : ['Portugal', 'Japon', 'Canada', 'Brésil', 'Qatar', 'Mexique'].includes(n) ? `du ${n}` : /^[AEIOUÉ]/.test(n) ? `d'${n}` : `de ${n}`);
 
 export const rond = (icone, attr, label, cls = '') => `<button class="rond ${cls}" ${attr} aria-label="${label}">${ic(icone, 20)}</button>`;
 export const retour = (vers) => rond('chev', vers ? `data-go="${vers}"` : 'data-a="retour"', 'Retour');
-export const entete = (titre, { pastille = '', citron = false, droite = '<span class="rond vide"></span>', vers } = {}) =>
-  `<header class="entete">${retour(vers)}<div><h1>${titre}</h1>${pastille ? `<span class="pastille ${citron ? 'citron' : ''}">${pastille}</span>` : ''}</div>${droite}</header>`;
-export const info = rond('info', 'data-go="regles"', 'Règles et points');
+export const entete = (titre, { vers, droite = '', avant = '' } = {}) => `<header class="entete">${retour(vers)}${avant}<h1>${titre}</h1>${droite}</header>`;
 export const bouton = (t, attr, cls = '') => `<button class="btn ${cls}" ${attr}>${t}</button>`;
 export const onglets = (l, actif, action, cls = '') =>
   `<div class="onglets ${cls}" role="tablist">${l.map(([id, nom]) => `<button role="tab" aria-selected="${id === actif}" data-a="${action}" data-v="${id}">${nom}</button>`).join('')}</div>`;
-export const initiale = (nom, c, cls = '') => `<span class="ini ${c} ${cls}">${esc(nom.trim()[0]?.toUpperCase() || '?')}</span>`;
-export const avatarPilote = (id) => `<span class="ini pil" style="background:${ECU[PIL[id].e].c}">${PIL[id].nom[0]}</span>`;
+/** Un perso : pilote (« leclerc ») ou émotion de la mascotte (« malin »). Rond sur fond noir, ou détouré. */
+export const tete = (id, cls = '') => img(CAND[id] ? `pilotes/${id}` : `mascotte/${EMOJIS.includes(id) ? id : 'content'}`, `tete ${cls}`);
+const EMOJIS = ['content', 'euphorique', 'fan', 'malin', 'concentre', 'stresse', 'choque', 'enerve', 'triste', 'endormi'];
+export const perso = (id, cls = '') => img(`persos/${CAND[id] ? id : `m-${EMOJIS.includes(id) ? id : 'content'}`}`, `perso ${cls}`);
+export const rang = (n) => (n === 1 ? '1er' : `${n.toLocaleString('fr-FR')}e`);
+/** Podium de trois marches. l = [1er, 2e, 3e], chacun { image, nom, bas, attr } ou null (marche vide). */
+export const podium = (l, cls = '') => `<div class="po ${cls}">${[1, 0, 2].map((i) => {
+  const x = l[i], balise = x?.attr ? 'button' : 'div';
+  return `<${balise} class="m${i + 1} ${x ? '' : 'libre'}" ${x?.attr || ''}>${x ? x.image : '<span class="vide">+</span>'}<span>${x ? x.nom : 'À toi'}</span><b>${x?.bas ?? `P${i + 1}`}</b></${balise}>`;
+}).join('')}</div>`;
+/** « 14:32 » aujourd'hui, « hier », « lundi » cette semaine, sinon « 12 mai ». */
+export function heure(t) {
+  if (!t) return '';
+  const d = new Date(t), jours = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5);
+  if (jours <= 0) return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  return jours === 1 ? 'hier' : jours < 7 ? d.toLocaleDateString('fr-FR', { weekday: 'long' }) : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+}
 export const inter = (on, action, v, label) => `<button class="inter" role="switch" aria-checked="${!!on}" aria-label="${label}" data-a="${action}" data-v="${v}"><i></i></button>`;
 
 const NAV = [['accueil', 'house', 'Accueil'], ['groupes', 'trophy', 'Groupes'], ['parier', 'plus', 'Nouveau pari ou modifier'], ['chat', 'chat', 'Chat'], ['profil', 'user', 'Profil']];
@@ -67,13 +80,6 @@ export async function vignette(fichier, cote = 192) {
   x.drawImage(im, (im.width - k) / 2, (im.height - k) / 2, k, k, 0, 0, cote, cote);
   const w = c.toDataURL('image/webp', 0.82);
   return w.startsWith('data:image/webp') ? w : c.toDataURL('image/jpeg', 0.82);
-}
-
-export function frise(mult, avant, petit = false) {
-  const pas = [[3, 'GP 1'], [2, 'GP 6'], [1.5, 'Été'], [1, 'Après']];
-  const texte = { 3: 'avant<br>le premier GP', 2: 'avant<br>le 6e GP', 1.5: `avant<br>${avant}`, 1: 'après<br>la pause d\'été' }[mult];
-  return `<section class="frise ${petit ? 'petit' : ''}"><div class="haut"><b>${cote(mult)}</b><span>si tu valides ${texte}</span></div>
-    <ol>${pas.map(([m, l]) => `<li class="${m > mult ? 'passe' : m === mult ? 'ici' : ''}"><b>${cote(m)}</b><i></i><span>${l}</span></li>`).join('')}</ol></section>`;
 }
 
 // --- Feuille et toast ---
@@ -107,25 +113,10 @@ export function toast(t) {
   setTimeout(() => d.remove(), 2600);
 }
 
-/** Feuille de choix avec recherche. liste : [{id, nom, info, img?}] */
-export function choisir(titre, liste, cb) {
-  const ligne = (o) => `<button class="choix" data-id="${o.id}">${o.img ? img(o.img, 'mini') : ''}<span><b>${o.nom}</b><small>${o.info || ''}</small></span>${o.droite ? `<em>${o.droite}</em>` : ''}</button>`;
-  const d = feuille(`<h2>${titre}</h2><label class="recherche">${ic('search')}<input type="search" placeholder="Rechercher" aria-label="Rechercher"></label><div class="liste-choix">${liste.map(ligne).join('')}</div>`);
-  d.querySelector('input').addEventListener('input', (e) => {
-    const q = norm(e.target.value);
-    d.querySelectorAll('.choix').forEach((b) => { b.hidden = !norm(b.textContent).includes(q); });
-  });
-  d.querySelector('.liste-choix').addEventListener('click', (e) => {
-    const b = e.target.closest('.choix');
-    if (b) { fermer(); cb(b.dataset.id); }
-  });
-}
-export const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-
 /** Liste à réordonner : glisser la poignée, ou flèches haut/bas au clavier. */
 export function triable(ul, surChange) {
   const defile = ul.closest('.corps');
-  const numeroter = () => [...ul.children].forEach((li, i) => { li.querySelector('.place').textContent = `P${i + 1}`; });
+  const numeroter = () => [...ul.children].forEach((li, i) => { li.querySelector('.place').textContent = i + 1; });
   const fin = () => { numeroter(); surChange([...ul.children].map((li) => li.dataset.id)); };
   ul.addEventListener('pointerdown', (e) => {
     const h = e.target.closest('.poignee-tri');
@@ -179,40 +170,46 @@ export function triable(ul, surChange) {
     fin();
   });
 }
-export const ligneTri = (id, i, avatar, nom, sous) => `<li data-id="${id}"><b class="place">P${i + 1}</b>${avatar}<span class="qui"><b>${nom}</b>${sous ? `<small>${sous}</small>` : ''}</span>
-  <button class="poignee-tri" aria-label="Déplacer ${nom} (flèches haut et bas)"><i></i><i></i><i></i></button></li>`;
+export const ligneTri = (id, i, avatar, nom, sous) => `<li data-id="${id}"><b class="place">${i + 1}</b>${avatar}<span class="qui">${nom}${sous ? `<small>${sous}</small>` : ''}</span>
+  <button class="poignee-tri" aria-label="Déplacer ${nom} (flèches haut et bas)"><i></i><i></i></button></li>`;
 
-/** Story 1080 × 1920 : partage natif sur téléphone, téléchargement sinon. */
-export async function story({ titre, grand, sous, lignes = [], mascotte = 'euphorique' }) {
+const charger = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
+/** Image de story 1080 × 1920 : partage natif sur téléphone, téléchargement sinon.
+ *  trio = trois pilotes sur les marches, ou grand + sous = un gros chiffre et sa légende. */
+export async function story({ gp, mascotte = 'euphorique', titre, droite = '', trio, grand, sous = '', phrase, bas }) {
   const c = document.createElement('canvas');
   c.width = 1080; c.height = 1920;
   const x = c.getContext('2d');
-  await Promise.all(['800 60px "Plus Jakarta Sans"', '500 40px "Plus Jakarta Sans"'].map((f) => document.fonts.load(f)));
-  const im = new Image();
-  im.src = `${RACINE}assets/mascotte/${mascotte}.webp`;
-  const lg = new Image();
-  lg.src = `${RACINE}assets/logo/ligne-sombre.svg`;
-  await Promise.all([im.decode(), lg.decode()]);
-  const txt = (t, y, taille, couleur, poids = 800, max = 920) => {
-    x.font = `${poids} ${taille}px "Plus Jakarta Sans"`;
-    x.fillStyle = couleur;
-    x.fillText(t, 540, y, max);
+  x.scale(3, 3); // on dessine sur 360 × 640
+  const [fond, lg, m, ...p] = await Promise.all([charger(`${RACINE}assets/gp/${gp}.webp`), charger(`${RACINE}assets/logo/ligne-sombre.svg`), charger(`${RACINE}assets/persos/m-${mascotte}.webp`),
+    ...(trio || []).map((id) => charger(`${RACINE}assets/pilotes/${id}.webp`)), document.fonts.load('800 60px "Plus Jakarta Sans"'), document.fonts.load('600 40px "Plus Jakarta Sans"')]);
+  const texte = (t, a, b, taille, { couleur = '#1c1b21', poids = 800, align = 'left', max = 300 } = {}) => {
+    x.font = `${poids} ${taille}px "Plus Jakarta Sans"`; x.letterSpacing = `${-taille * (poids > 700 ? 0.035 : 0)}px`; x.fillStyle = couleur; x.textAlign = align; x.fillText(t, a, b, max);
   };
-  x.fillStyle = '#1c1b21'; x.fillRect(0, 0, 1080, 1920);
-  x.textAlign = 'center';
-  const hl = 560 * lg.height / lg.width;
-  x.drawImage(lg, 260, 160 - hl / 2, 560, hl);
-  x.globalCompositeOperation = 'lighten'; x.drawImage(im, 240, 270, 600, 600); x.globalCompositeOperation = 'source-over';
-  txt(titre, 980, 62, '#fff');
-  if (grand) txt(grand, 1190, 190, '#ffe04a');
-  if (sous) txt(sous, grand ? 1290 : 1050, 42, '#8c8a96', 500);
-  const y0 = grand ? 1360 : 1130;
-  lignes.slice(0, 3).forEach((l, i) => {
-    x.fillStyle = ['#ffe04a', '#cdb8ff', '#ede5ff'][i];
-    x.beginPath(); x.roundRect(140, y0 + i * 140, 800, 116, 36); x.fill();
-    txt(l, y0 + 76 + i * 140, 48, '#1c1b21', 800, 740);
+  const boite = (a, b, l, h, rayon, couleur) => { x.fillStyle = couleur; x.beginPath(); x.roundRect(a, b, l, h, rayon); x.fill(); };
+  x.fillStyle = '#1c1b21'; x.fillRect(0, 0, 360, 640);
+  const k = Math.max(360 / fond.width, 380 / fond.height), l = fond.width * k;
+  x.drawImage(fond, (360 - l) * 0.7, 0, l, fond.height * k);
+  const g = x.createLinearGradient(0, 0, 0, 390);
+  g.addColorStop(0, '#1c1b21b0'); g.addColorStop(0.4, '#1c1b2130'); g.addColorStop(0.97, '#1c1b21'); x.fillStyle = g; x.fillRect(0, 0, 360, 640);
+  x.drawImage(lg, 77, 34, 206, 206 * lg.height / lg.width);
+  const hm = 142, lm = hm * m.width / m.height;
+  x.drawImage(m, 180 - lm / 2, 82, lm, hm);
+  x.save(); boite(18, 212, 324, 246, 32, '#cdb8ff'); x.clip();
+  texte(titre, 36, 244, 20, { max: 190 }); texte(droite, 324, 243, 14, { align: 'right', max: 120 });
+  if (trio) [[1, 72, '#ffffff'], [0, 104, '#ffe04a'], [2, 52, '#ede5ff']].forEach(([i, h, couleur], n) => {
+    const a = 36 + n * 98, cx = a + 46, haut = 458 - h;
+    boite(a, haut, 92, h + 20, 15, couleur);
+    texte(`P${i + 1}`, cx, haut + 32, 22, { align: 'center' });
+    texte(CAND[trio[i]].nom, cx, haut - 9, 13, { align: 'center', max: 92 });
+    x.save(); x.beginPath(); x.arc(cx, haut - 54, 29, 0, 7); x.fillStyle = '#fff'; x.fill(); x.beginPath(); x.arc(cx, haut - 54, 26.5, 0, 7); x.clip();
+    x.drawImage(p[i], cx - 26.5, haut - 80.5, 53, 53); x.restore();
   });
-  txt('Ta place est devant.', 1850, 40, '#8c8a96', 500);
+  else { texte(grand, 180, 366, 82, { align: 'center' }); texte(sous, 180, 408, 17, { align: 'center', poids: 600 }); }
+  x.restore();
+  texte(phrase, 24, 512, 35, { couleur: '#fff', max: 312 });
+  boite(24, 540, 312, 56, 21, '#ffe04a');
+  texte(bas, 180, 574, 16, { align: 'center', max: 290 });
   const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
   const f = new File([blob], 'front-row-story.png', { type: 'image/png' });
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) {

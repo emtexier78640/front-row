@@ -8,7 +8,7 @@ Le prono F1 entre potes : tu poses tes pronos avant chaque Grand Prix, tu suis t
 
 **Ce qu'il reste à faire est dans [A-FAIRE.md](A-FAIRE.md).**
 
-HTML, CSS et JavaScript, sans étape de build. Direction artistique « Noir citron », d'après les maquettes Figma.
+HTML, CSS et JavaScript, sans étape de build. Noir et lilas, avec le jaune pour l'action principale, d'après les maquettes Figma.
 
 ## Lancer le site
 
@@ -29,13 +29,14 @@ Le schéma SQL se teste sur un Postgres local jetable avec `serveur/test-sql.sh`
 | Fichier | Rôle |
 | --- | --- |
 | `js/config.js` | Adresse du serveur. Vide = mode démo |
-| `js/data.js` | Écuries, pilotes, Grands Prix, paris et cotes, régions, actus |
+| `js/data.js` | Écuries, pilotes, Grands Prix, événements, régions, actus |
 | `js/scoring.js` | Barème (page « Règles et points » du Figma) |
 | `js/simulation.js` | Week-end simulé et dépouillement des pronos |
 | `js/store.js` | État du joueur, gardé dans le navigateur |
 | `js/sync.js` | Échanges avec le serveur |
 | `js/ui.js`, `js/app.js` | Composants, écrans, actions et navigation |
 | `css/style.css`, `css/vitrine.css` | Styles de l'appli et du site vitrine |
+| `assets/persos/`, `assets/pilotes/` | Les persos : détourés, et sur fond noir |
 | `sw.js` | Fonctionnement hors ligne |
 | `serveur/schema.sql`, `serveur/donnees.sql` | Base de données, calendrier et cotes |
 | `serveur/depouiller.mjs` | Robot : lit les résultats et compte les points |

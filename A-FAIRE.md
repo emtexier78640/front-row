@@ -66,9 +66,9 @@ update grand_prix set cloture = '2027-06-04 16:00+02' where manche = 7;
 - [ ] **Modération** : un joueur peut signaler un message. Les signalements arrivent dans la table `signalements`, c'est à toi de les lire.
 - [ ] **Droits** : « F1 », « Grand Prix de… », les noms d'écuries et de pilotes sont des marques ou des noms protégés. Pour un projet d'école ou entre potes, le risque est faible. Avant une sortie publique, fais relire par quelqu'un dont c'est le métier.
 - [ ] **Fiches des circuits** (`js/data.js`) : longueurs, tours et virages. Madrid est vérifié, les autres viennent de ma mémoire. À relire, surtout Istanbul et Portimão.
-- [ ] **Bonus à +3 pts** : ils sont dans tes maquettes, pas dans ta page « Règles et points ». Garde ou retire.
+- [ ] **Fermeture des pronos** : une seule par week-end, avant les premières qualifs. C'est la règle partout dans l'appli.
 - [ ] **Rookies 2028 et baquets « officiels »** : à relire.
-- [ ] **Actus** : elles sont écrites à la main dans `js/data.js`.
+- [ ] **Actus** : elles sont écrites à la main dans `js/data.js`. Décide qui en ajoute, et à quel rythme.
 
 ## 6. Sortir sur l'App Store et Google Play (facultatif)
 

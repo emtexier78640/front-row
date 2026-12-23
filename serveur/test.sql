@@ -11,21 +11,22 @@ update grand_prix set cloture = now() + interval '1 day' where manche = 0;
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 select pg_temp.refuse('select poser(''course'', ''{}'')', 'Reconnecte-toi');
-select enregistrer_profil('Léa', null, 'content');
+select enregistrer_profil('Léa', null, 'leclerc', 'leclerc', 'ferrari');
 select pg_temp.refuse('select * from profils', 'permission denied');
 select pg_temp.refuse('select cloturer(0, ''{}'', ''[]'')', 'permission denied');
 select pg_temp.refuse('select enregistrer_profil(''Léa'', ''javascript:x'', ''content'')', 'check constraint');
-select creer_groupe('Dimanche', '🏁', null, '{"bonus":true,"sprint":false}') as g \gset
+select creer_groupe('Dimanche', '🏁', null, '{"sprint":false}', 'Le dernier paie les croissants') as g \gset
 select pg_temp.refuse('select poser(''course'', ''{"mode":"podium","ordre":["norris","norris","leclerc"]}'')', 'invalide');
 select poser('course', '{"mode":"podium","ordre":["norris","leclerc","piastri"]}');
 select poser('course', '{"mode":"podium","ordre":["leclerc","norris","piastri"]}');
-select poser('bonus', '{"pole":"leclerc"}');
-select pg_temp.refuse('select miser(''sc'', ''oui'', 51)', 'Mise impossible');
+select pg_temp.refuse('select poser(''bonus'', ''{}'')', 'invalide');
+select pg_temp.refuse('select miser(''sc'', ''oui'', 51)', 'pas assez de points');
 select miser('sc', 'oui', 50);
-select pg_temp.refuse('select miser(''vsc'', ''oui'', 10)', 'Mise impossible');
+select pg_temp.refuse('select miser(''vsc'', ''oui'', 10)', 'pas assez de points');
 select annuler_pari('sc');
 select miser('sc', 'oui', 40);
 select poser_saison('pilotes', '["norris"]');
+do $$ declare e jsonb := etat(); begin if e->>'ecurie' <> 'ferrari' or e->'groupes'->0->>'enjeu' <> 'Le dernier paie les croissants' or e->'groupes'->0->'chat'->0->>'h' is null then raise exception 'Profil ou enjeu : %', e; end if; end $$;
 select code as c from (select etat()->'groupes'->0->>'code' code) x \gset
 -- Un deuxième joueur : il rejoint, écrit, mais ne voit pas les pronos de Léa
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
@@ -50,10 +51,10 @@ reset role;
 select pg_temp.refuse('select cloturer(0, ''{}'', ''[]'')', 'pas encore fermé');
 update grand_prix set cloture = now() - interval '1 hour' where manche = 0;
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
-select pg_temp.refuse('select poser(''bonus'', ''{}'')', 'Trop tard');
+select pg_temp.refuse('select poser(''course'', ''{}'')', 'Trop tard');
 select pg_temp.refuse('select annuler_pari(''sc'')', 'Trop tard');
 set role service_role;
-select cloturer(0, '{"course":[]}', '[{"joueur":"00000000-0000-0000-0000-00000000000a","total":40,"bonus":3,"sprint":7,"credit":64,"data":{"total":40}}]');
+select cloturer(0, '{"course":[]}', '[{"joueur":"00000000-0000-0000-0000-00000000000a","total":40,"sprint":7,"credit":64,"data":{"total":40}}]');
 select pg_temp.refuse('select cloturer(0, ''{}'', ''[]'')', 'déjà dépouillé');
 set role authenticated;
 do $$ declare e jsonb := etat(); begin

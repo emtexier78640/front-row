@@ -35,8 +35,8 @@ export function traduire({ qualifs, sprint, course }, ev) {
 
 /** Points de chaque joueur pour ce GP. */
 export function bilans(d, r) {
-  const joueurs = {}, de = (j) => (joueurs[j] ??= { calls: { qualifs: null, sprint: null, course: null }, bonus: {}, paris: [] });
-  for (const p of d.pronos) { if (p.type === 'bonus') de(p.joueur).bonus = p.data; else de(p.joueur).calls[p.type] = p.data; }
+  const joueurs = {}, de = (j) => (joueurs[j] ??= { calls: { qualifs: null, sprint: null, course: null }, paris: [] });
+  for (const p of d.pronos) de(p.joueur).calls[p.type] = p.data;
   for (const m of d.mises) de(m.joueur).paris.push({ id: m.pari, opt: m.opt, cote: +m.cote, mise: m.mise, offert: m.offert });
   const finale = d.gp.manche === 23;
   if (finale) d.saison.filter((s) => s.type !== 'grille28').forEach((s) => de(s.joueur));
@@ -48,9 +48,9 @@ export function bilans(d, r) {
   const champions = { pilotes: tri(cumul), constructeurs: tri(ecuries) };
   return Object.entries(joueurs).map(([joueur, w]) => {
     const x = depouiller(w, r), bloc = (n) => x.blocs.find((b) => b.nom === n)?.total || 0;
-    const lignes = finale ? d.saison.filter((s) => s.joueur === joueur && champions[s.type]).map((s) => [`Championnat ${s.type} (× ${String(+s.mult).replace('.', ',')})`, scoreChampionnat(s.data, champions[s.type], s.type, +s.mult)]) : [];
+    const lignes = finale ? d.saison.filter((s) => s.joueur === joueur && champions[s.type]).map((s) => [`Championnat ${s.type === 'pilotes' ? 'pilotes' : 'écuries'} (× ${String(+s.mult).replace('.', ',')})`, scoreChampionnat(s.data, champions[s.type], s.type, +s.mult)]) : [];
     const plus = lignes.reduce((t, [, v]) => t + v, 0), total = x.total + plus;
-    return { joueur, total, bonus: bloc('Bonus'), sprint: bloc('Sprint'), credit: x.calls + x.retour + plus,
+    return { joueur, total, sprint: bloc('Sprint'), credit: x.calls + x.retour + plus,
       data: { calls: w.calls, blocs: x.blocs, paris: x.paris, net: x.net, total, humeur: humeur(total), ...(lignes.length ? { saison: { total: plus, lignes } } : {}) } };
   });
 }

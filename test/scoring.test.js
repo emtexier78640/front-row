@@ -50,7 +50,7 @@ test('simulation : classements complets et tous les paris dépouillables', () =>
 });
 test('dépouillement : le net retire la mise, sauf la part offerte', () => {
   const r = { ...simulerGP(true), safetyCar: true, vsc: false };
-  const d = depouiller({ calls: {}, bonus: {}, paris: [{ id: 'sc', opt: 'oui', mise: 50, cote: 1.6, offert: 50 }, { id: 'vsc', opt: 'oui', mise: 20, cote: 2, offert: 0 }] }, r);
+  const d = depouiller({ calls: {}, paris: [{ id: 'sc', opt: 'oui', mise: 50, cote: 1.6, offert: 50 }, { id: 'vsc', opt: 'oui', mise: 20, cote: 2, offert: 0 }] }, r);
   assert.equal(d.retour, 80);
   assert.equal(d.net, 60);
 });

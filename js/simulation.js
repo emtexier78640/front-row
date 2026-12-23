@@ -1,5 +1,5 @@
 // Week-end de course simulé (mode démo). À remplacer par une vraie source de résultats.
-import { PILOTES, PIL, PARIS, BONUS } from './data.js';
+import { PILOTES, PARIS } from './data.js';
 import { scoreCourse, scoreQualifs, scoreSprint, scoreGrille, gain } from './scoring.js';
 
 const normal = (rnd) => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
@@ -37,14 +37,12 @@ export function simulerGP(sprint, rnd = Math.random) {
 export const scorePote = (r, rnd = Math.random) => scoreGrille(classer(4 + rnd() * 5, rnd), r.course).total;
 
 /** Applique le barème à tout ce que le joueur a posé pour le week-end. */
-export function depouiller({ calls, bonus, paris }, r) {
+export function depouiller({ calls, paris }, r) {
   const blocs = [];
   const add = (nom, s) => blocs.push({ nom, ...s });
   if (calls.qualifs) add('Qualifs', scoreQualifs(calls.qualifs, r.qualifs));
   if (calls.sprint && r.sprint) add('Sprint', scoreSprint(calls.sprint, r.sprint));
   if (calls.course) add('Course', scoreCourse(calls.course, r.course));
-  const lb = BONUS.filter((b) => bonus[b.id] && bonus[b.id] === b.gagne(r)).map((b) => [`${b.nom} : ${PIL[bonus[b.id]].nom}`, 3]);
-  if (Object.values(bonus).some(Boolean)) add('Bonus', { total: lb.length * 3, lignes: lb });
   const regles = paris.map((x) => {
     const pari = PARIS.find((y) => y.id === x.id);
     const ok = [pari.gagne(r)].flat().includes(x.opt);

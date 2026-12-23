@@ -13,7 +13,7 @@ export function scoreGrille(call, res) {
   if (call[0] === res[0]) lignes.push(['Le vainqueur', 10]);
   if (memes(call, res, 3)) lignes.push(["Le podium dans l'ordre", 15]);
   let total = somme(lignes);
-  if (memes(call, res, 10)) { lignes.push(['Top 10 parfait : grille × 2', total]); total *= 2; }
+  if (memes(call, res, 10)) { lignes.push(['Top 10 parfait : points doublés', total]); total *= 2; }
   return { total, lignes };
 }
 
@@ -21,10 +21,10 @@ export function scorePodium(call, res) {
   const lignes = [];
   const top = res.slice(0, 3);
   call.forEach((id, i) => {
-    if (top[i] === id) lignes.push([`P${i + 1} exact`, [15, 10, 8][i]]);
-    else if (top.includes(id)) lignes.push([`P${i + 1} : bon pilote, mauvaise marche`, 3]);
+    if (top[i] === id) lignes.push([`Le ${PLACE(i)} exact`, [15, 10, 8][i]]);
+    else if (top.includes(id)) lignes.push([`${PLACE(i)} : bon pilote, mauvaise marche`, 3]);
   });
-  if (memes(call, res, 3)) lignes.push(['Podium parfait', 10]);
+  if (memes(call, res, 3)) lignes.push(["Les trois dans l'ordre", 10]);
   return { total: somme(lignes), lignes };
 }
 
@@ -34,18 +34,18 @@ export const scoreCourse = (call, res) => (call.mode === 'podium' ? scorePodium(
 export function scoreQualifs(call, res) {
   const { ordre } = call;
   const lignes = [];
-  if (ordre[0] === res[0]) lignes.push(['Le poleman', 10]);
+  if (ordre[0] === res[0]) lignes.push(['La pole', 10]);
   if (memes(ordre, res, 3)) lignes.push(["Le top 3 dans l'ordre", 8]);
   const q3 = ordre.slice(0, 10).filter((id, i) => res[i] === id).length;
-  if (q3) lignes.push([`${q3} à la place exacte en Q3`, q3 * 2]);
+  if (q3) lignes.push([`${q3} à la place exacte dans le top 10`, q3 * 2]);
   return { total: somme(lignes), lignes };
 }
 
 export function scoreSprint(call, res) {
   const base = Math.round(scoreCourse(call, res).total * 0.5);
   const lignes = [];
-  if (base) lignes.push(['Arrivée de la Sprint (barème × 0,5)', base]);
-  if (call.ordre[0] === res[0]) lignes.push(['Vainqueur de la Sprint', 5]);
+  if (base) lignes.push(['La Sprint, points divisés par deux', base]);
+  if (call.ordre[0] === res[0]) lignes.push(['Le vainqueur de la Sprint', 5]);
   return { total: somme(lignes), lignes };
 }
 
@@ -81,6 +81,7 @@ export function scoreGrilleSuivante(call, res, officiels = {}, rookies = [], mul
   return Math.round(pts * mult);
 }
 
+const PLACE = (i) => (i ? `${i + 1}e` : '1er');
 const memes = (a, b, n) => a.length >= n && a.slice(0, n).every((x, i) => x === b[i]);
 const somme = (l) => l.reduce((t, [, v]) => t + v, 0);
 

@@ -41,7 +41,7 @@ export const appel = async (fn, args = {}) => requete(`/rest/v1/rpc/${fn}`, args
 
 // --- Compte ---
 export async function inscrire() { if (!session) ouvrir(await requete('/auth/v1/signup', { data: {} })); await profil(); }
-export const profil = () => appel('enregistrer_profil', { p_pseudo: S.pseudo, p_photo: S.photo, p_casque: S.casque });
+export const profil = () => appel('enregistrer_profil', { p_pseudo: S.pseudo, p_photo: S.photo, p_casque: S.casque, p_prefere: S.prefere, p_ecurie: S.ecurie });
 /** Associe un e-mail au compte, pour le retrouver sur un autre téléphone. */
 export const lierEmail = async (email) => requete('/auth/v1/user', { email }, { jeton: await jeton(), methode: 'PUT' });
 export const demanderCode = (email) => requete('/auth/v1/otp', { email, create_user: false });
@@ -49,29 +49,25 @@ export async function verifierCode(email, token) { ouvrir(await requete('/auth/v
 export async function supprimer() { await appel('supprimer_compte'); fermerSession(); }
 
 // --- État ---
-const COULEURS = ['citron', 'soft', 'lilac', 'white'];
 export const imageSure = (x) => (typeof x === 'string' && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(x) ? x : null);
 /** Recopie dans S ce que dit le serveur. Renvoie false si le compte n'a pas encore de profil. */
 export async function tirer() {
   const e = await appel('etat');
   if (!e) return false;
   const lus = Object.fromEntries(S.groupes.map((g) => [g.id, g.lu]));
-  const { bonus = {}, qualifs = null, sprint = null, course = null } = e.pronos;
+  const { qualifs = null, sprint = null, course = null } = e.pronos;
   const faits = e.resultats.map((r) => r.resultat);
   const pointsF1 = Object.fromEntries(PILOTES.map((p) => [p.id, 0]));
   faits.forEach((r) => compterF1(pointsF1, r));
   const champ = (t) => (e.saison[t] ? { ordre: e.saison[t].data, mult: +e.saison[t].mult } : null);
   Object.assign(S, {
-    onboarde: true, pseudo: e.pseudo, photo: imageSure(e.photo), casque: e.casque, solde: e.solde, points: e.points, manche: e.manche, zone: e.zone, pointsF1,
-    semaine: { calls: { qualifs, sprint, course }, bonus, paris: e.paris.map((x) => ({ ...x, cote: +x.cote })), pose: !!(qualifs || sprint || course), offerts: OFFERTS - e.paris.reduce((t, x) => t + x.offert, 0), deadline: e.cloture ? Date.parse(e.cloture) : 0 },
+    onboarde: true, prefere: e.prefere, ecurie: e.ecurie, pseudo: e.pseudo, photo: imageSure(e.photo), casque: e.casque, solde: e.solde, points: e.points, manche: e.manche, zone: e.zone, pointsF1,
+    semaine: { calls: { qualifs, sprint, course }, paris: e.paris.map((x) => ({ ...x, cote: +x.cote })), pose: !!(qualifs || sprint || course), offerts: OFFERTS - e.paris.reduce((t, x) => t + x.offert, 0), deadline: e.cloture ? Date.parse(e.cloture) : 0 },
     champ: { pilotes: champ('pilotes'), constructeurs: champ('constructeurs') },
     grille28: e.saison.grille28 ? { sieges: e.saison.grille28.data, mult: +e.saison.grille28.mult } : null,
     resultats: e.resultats.map(({ manche, resultat, bilan }) => ({ manche, ...resultat, calls: { qualifs: null, sprint: null, course: null }, blocs: [], paris: [], net: 0, total: 0, humeur: 'endormi', ...(bilan || {}) })),
-    groupes: e.groupes.map((g) => {
-      const c = Object.fromEntries(g.membres.map((m, i) => [m.id, COULEURS[i % 4]]));
-      return { ...g, image: imageSure(g.image), lu: lus[g.id] ?? 0, membres: g.membres.map((m) => ({ ...m, photo: imageSure(m.photo), c: c[m.id], hist: m.hist.length ? m.hist : [0] })),
-        chat: g.chat.map((m) => ({ ...m, de: m.sys ? undefined : m.moi ? 'moi' : m.de || 'Ancien membre', c: c[m.auteur] || 'soft' })) };
-    }),
+    groupes: e.groupes.map((g) => ({ ...g, image: imageSure(g.image), lu: lus[g.id] ?? 0, membres: g.membres.map((m) => ({ ...m, photo: imageSure(m.photo), hist: m.hist.length ? m.hist : [0] })),
+        chat: g.chat.map((m) => ({ ...m, h: Date.parse(m.h), de: m.sys ? undefined : m.moi ? 'moi' : m.de || 'Ancien membre' })) })),
   });
   save();
   return true;
