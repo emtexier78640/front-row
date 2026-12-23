@@ -34,6 +34,7 @@ export const cote = (n) => `×\u00a0${String(n).replace('.', ',')}`;
 export const pts = (n) => `${n} pt${Math.abs(n) > 1 ? 's' : ''}`;
 export const signe = (n) => (n >= 0 ? `+${n}` : `−${-n}`);
 /** En petit : le mot seul, d'une couleur. En grand : le logo avec le F en couleurs. */
+export const NATIF = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null; // appli installée depuis un APK ou un magasin
 export const logo = `<span class="logo"><img src="${RACINE}assets/logo/mot-sombre.svg" alt="Front Row"></span>`;
 export const logoGrand = `<span class="logo grand"><img src="${RACINE}assets/logo/ligne-sombre.svg" alt="Front Row"></span>`;
 export const img = (src, cls = '', alt = '') => `<img src="${RACINE}assets/${src}.webp" class="${cls}" alt="${alt}">`;
@@ -211,6 +212,14 @@ export async function story({ gp, mascotte = 'euphorique', titre, droite = '', t
   boite(24, 540, 312, 56, 21, '#ffe04a');
   texte(bas, 180, 574, 16, { align: 'center', max: 290 });
   const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  if (NATIF) {
+    const data = await new Promise((r) => { const l = new FileReader(); l.onload = () => r(l.result.split(',')[1]); l.readAsDataURL(blob); });
+    try {
+      const { uri } = await NATIF.Filesystem.writeFile({ path: 'front-row-story.png', data, directory: 'CACHE' });
+      await partager({ files: [uri] });
+    } catch { toast("L'image n'a pas pu être créée"); }
+    return;
+  }
   const f = new File([blob], 'front-row-story.png', { type: 'image/png' });
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) {
     try { await navigator.share({ files: [f] }); } catch { /* partage annulé */ }
@@ -222,6 +231,13 @@ export async function story({ gp, mascotte = 'euphorique', titre, droite = '', t
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   toast('Story téléchargée');
+}
+/** Partage par le téléphone : fenêtre native dans l'appli Android ou iOS, celle du navigateur sinon. Renvoie false si rien n'est disponible. */
+export async function partager(o) {
+  const p = NATIF ? NATIF.Share : null;
+  if (!p && !navigator.share) return false;
+  try { await (p ? p.share(o) : navigator.share(o)); } catch { /* annulé */ }
+  return true;
 }
 export async function copier(t, msg) {
   try { await navigator.clipboard.writeText(t); toast(msg); } catch { toast(t); }

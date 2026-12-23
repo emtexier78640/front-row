@@ -87,7 +87,14 @@ npm run mobile
 npx cap open android
 ```
 
-- [ ] Remplace l'icône par défaut par `assets/icones/icone-1024.png`.
+- [x] L'icône et l'écran de démarrage Android sont posés par `bash serveur/preparer-android.sh`. Sur iOS, prends `assets/icones/icone-1024.png`.
+
+**Fichier APK, pour installer sur Android sans magasin**
+
+- Il est signé avec la clé du dossier `cle-android` (hors du dépôt). Garde-la : sans elle, impossible de mettre à jour l'appli déjà installée. Ne la publie jamais.
+- Pour une nouvelle version : augmente `version` dans `package.json`, puis `npm run mobile`, `bash serveur/preparer-android.sh`, et dans `android/` : `CLE_ANDROID=/chemin/cle-android/cle.properties ./gradlew assembleRelease`.
+- L'APK embarque les écrans : une modification du site n'y arrive qu'avec un nouvel APK.
+
 - [ ] Prépare les captures d'écran, la description et la fiche de confidentialité de chaque magasin.
 
 **Pas encore développé, à prévoir avant les magasins :**

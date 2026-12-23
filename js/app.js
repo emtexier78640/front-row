@@ -6,7 +6,7 @@ import * as Sy from './sync.js';
 import { CONFIG } from './config.js';
 import { MISE_MIN, miseMax, gain, multiplicateur, scoreChampionnat, compterF1, humeur } from './scoring.js';
 import { simulerGP, scorePote, depouiller } from './simulation.js';
-import { ic, cadenas, esc, cote, pts, signe, logo, logoGrand, img, de, rond, retour, entete, bouton, onglets, tete, perso, rang, podium, heure, inter, nav, feuille, fermer, toast, triable, ligneTri, story, copier, vignette, RACINE } from './ui.js';
+import { ic, cadenas, esc, cote, pts, signe, logo, logoGrand, img, de, rond, retour, entete, bouton, onglets, tete, perso, rang, podium, heure, inter, nav, feuille, fermer, toast, triable, ligneTri, story, partager, copier, vignette, RACINE, NATIF } from './ui.js';
 import qrcode from './vendor/qrcode.mjs';
 
 const app = document.getElementById('app');
@@ -611,7 +611,7 @@ const A = {
   copierLien: (v) => copier(lien(groupe(v)), 'Lien copié'),
   async envoyer(v) {
     const g = groupe(v), text = `Rejoins « ${g.nom} » sur Front Row, code ${g.code}`;
-    if (navigator.share) { try { await navigator.share({ text, url: lien(g) }); } catch { /* annulé */ } } else copier(`${text} : ${lien(g)}`, 'Message copié');
+    if (!await partager({ text, url: lien(g) })) copier(`${text} : ${lien(g)}`, 'Message copié');
   },
   storyInvite: (v) => story({ gp: gp()?.img || 'monaco', mascotte: 'content', titre: groupe(v).nom, grand: groupe(v).code, sous: "Entre ce code dans l'appli", phrase: 'Rejoins mon groupe', bas: 'Front Row, le prono F1 entre potes' }),
   storyCall: (s) => story({ gp: gp().img, titre: { course: 'Mon podium', sprint: 'Ma Sprint', qualifs: 'Mes qualifs' }[s], droite: gp().nom, trio: S.semaine.calls[s].ordre.slice(0, 3), phrase: 'Tu fais mieux ?', bas: signature() }),
@@ -791,5 +791,5 @@ if (EN_LIGNE) {
   setInterval(() => { if (Date.now() - derniereLecture > (routeActuelle.startsWith('chat') ? 5e3 : 60e3)) relire(); }, 1000);
   document.addEventListener('visibilitychange', relire);
 }
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register(`${RACINE}sw.js`).catch(() => { /* l'appli marche aussi sans */ });
+if (!NATIF && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register(`${RACINE}sw.js`).catch(() => { /* l'appli marche aussi sans */ });
 rendre();
