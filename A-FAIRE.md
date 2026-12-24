@@ -32,28 +32,29 @@ Pour que les joueurs retrouvent leur compte sur un autre téléphone :
 
 Déjà testé avec deux joueurs dans un navigateur. Test à refaire : deux vrais téléphones, un groupe, un message, un prono de chaque côté.
 
-## 3. Préparer les résultats (10 minutes, une fois)
+## 3. Les résultats
 
-- [ ] Dans GitHub, **Settings > Secrets and variables > Actions**, crée deux secrets : `SUPABASE_URL` et `SUPABASE_SERVICE_KEY` (la clé `service_role`).
+Rien à faire : le robot est installé dans Supabase, sans clé à copier.
 
 ## 4. À chaque Grand Prix
 
 **Avant le week-end**
 
-- [ ] Vérifie l'heure de fermeture des pronos. J'ai mis le vendredi à 00:00 UTC partout, faute d'horaires officiels. Pour la régler, dans SQL Editor (la manche 0 est Bahreïn, la 7 Monaco) :
-
-```sql
-update grand_prix set cloture = '2027-06-04 16:00+02' where manche = 7;
-```
-
-- [ ] Sur un week-end Sprint, ferme avant les qualifs de la Sprint, pour que personne ne parie après coup.
+- L'heure de fermeture des pronos se règle toute seule sur les horaires publics.
 - [ ] Change les cotes si tu veux (table `cotes`). Elles sont indicatives.
 
 **Après la course**
 
-- [ ] Remplis `serveur/evenements/01.json` (01 pour le premier GP, 02 pour le suivant…). Ce sont les 8 infos que l'API ne donne pas : pilote du jour, pénalités, safety car, etc. Si le fichier n'existe pas, le robot le crée en local ; sinon copie le précédent.
-- [ ] **Actions > Résultats du GP > Run workflow**, avec le numéro du GP et **Essai** coché. Lis le résultat.
-- [ ] S'il est juste, relance sans **Essai**. Les points tombent chez tout le monde. Un GP ne peut être compté qu'une fois.
+Tout est automatique. Un robot passe toutes les 30 minutes dans Supabase :
+
+- il règle l'heure de fermeture des pronos sur les premières qualifs du week-end, Sprint comprise ;
+- il compte les points au plus tôt 5 heures après le départ, le temps que les pénalités soient jugées ;
+- si un GP est annoncé annulé depuis 24 heures, il rend les mises et passe au suivant ;
+- si une info reste introuvable après 36 heures, il compte le reste et rend les mises de ce pari.
+
+- [ ] Pour voir s'il va bien : Supabase, **Table Editor**, table `robot`. `vu` donne l'heure de son dernier passage et `message` ce qu'il a fait.
+- [ ] Si le projet Supabase est en pause, le robot l'est aussi : relance-le avant le week-end.
+- « Pilote du jour » n'est plus proposé : c'est un vote du public qu'aucune source gratuite ne donne.
 
 **En fin de saison**
 

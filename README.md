@@ -39,7 +39,8 @@ Le schéma SQL se teste sur un Postgres local jetable avec `serveur/test-sql.sh`
 | `assets/persos/`, `assets/pilotes/` | Les persos : détourés, et sur fond noir |
 | `sw.js` | Fonctionnement hors ligne |
 | `serveur/schema.sql`, `serveur/donnees.sql` | Base de données, calendrier et cotes |
-| `serveur/depouiller.mjs` | Robot : lit les résultats et compte les points |
+| `serveur/robot.mjs` | Robot : règle les horaires, lit les résultats et compte les points (`npm run robot` l'empaquette pour Supabase) |
+| `serveur/robot.sql` | Lance le robot toutes les 30 minutes |
 | `capacitor.config.json` | Versions iOS et Android |
 
 ## Crédits

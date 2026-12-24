@@ -86,6 +86,8 @@ export function save() {
 export function reset() { S = initial(); try { localStorage.removeItem('front-row.v1'); } catch { /* rien */ } save(); }
 
 export const gp = () => GPS[S.manche];
+/** Dernier GP couru (les annulés ne comptent pas), ou -1. */
+export const dernierGP = () => { let i = S.manche - 1; while (S.annules?.includes(i)) i--; return i; };
 export const fini = () => S.manche >= GPS.length;
 export const ferme = () => Date.now() >= S.semaine.deadline;
 /** Points gagnés sur un GP déjà couru (undefined si on n'en sait rien). */

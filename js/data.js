@@ -97,28 +97,29 @@ const premierAbandon = [
 const TOP = ['mclaren', 'ferrari', 'redbull', 'mercedes'];
 const oui = (b) => (b ? 'oui' : 'non');
 /** r = résultat simulé (voir simulation.js). gagne(r) renvoie l'id de l'option gagnante, ou une liste. */
+// champ : info qui peut manquer, le pari est alors remboursé. arrete : plus proposé (aucune source publique ne donne le pilote du jour).
 export const PARIS = [
-  { id: 'sc', s: 'Course', nom: 'Une safety car pendant la course ?', o: ouiNon(1.6, 2.2), gagne: (r) => oui(r.safetyCar) },
+  { id: 'sc', champ: 'safetyCar', s: 'Course', nom: 'Une safety car pendant la course ?', o: ouiNon(1.6, 2.2), gagne: (r) => oui(r.safetyCar) },
   { id: 'abandon1', s: 'Course', nom: 'Qui abandonne en premier ?', o: premierAbandon, gagne: (r) => r.abandons[0] || null },
   { id: 'duel', s: 'Course', nom: 'Chez Ferrari, qui finit devant ?', o: [{ id: 'leclerc', nom: 'Leclerc', cote: 1.7 }, { id: 'hamilton', nom: 'Hamilton', cote: 2.1 }], gagne: (r) => r.course.find((x) => PIL[x].e === 'ferrari') },
-  { id: 'vsc', s: 'Course', nom: 'Une safety car virtuelle ?', o: ouiNon(2), gagne: (r) => oui(r.vsc) },
-  { id: 'rouge', s: 'Course', nom: 'Drapeau rouge ?', o: ouiNon(4.5), gagne: (r) => oui(r.drapeauRouge) },
+  { id: 'vsc', champ: 'vsc', s: 'Course', nom: 'Une safety car virtuelle ?', o: ouiNon(2), gagne: (r) => oui(r.vsc) },
+  { id: 'rouge', champ: 'drapeauRouge', s: 'Course', nom: 'Drapeau rouge ?', o: ouiNon(4.5), gagne: (r) => oui(r.drapeauRouge) },
   { id: 'nbabandons', s: 'Course', nom: "Combien d'abandons ?", o: [{ id: 'plus', nom: 'Plus de 2,5', cote: 2.1 }, { id: 'moins', nom: 'Moins', cote: coteNon(2.1) }], gagne: (r) => (r.abandons.length > 2.5 ? 'plus' : 'moins') },
   { id: 'tour', s: 'Course', nom: 'Qui fait le meilleur tour ?', o: parPilote(3, 20), gagne: (r) => r.meilleurTour },
-  { id: 'pdj', s: 'Course', nom: 'Qui est élu pilote du jour ?', o: parPilote(4, 30), gagne: (r) => r.piloteDuJour },
+  { id: 'pdj', champ: 'piloteDuJour', arrete: true, s: 'Course', nom: 'Qui est élu pilote du jour ?', o: parPilote(4, 30), gagne: (r) => r.piloteDuJour },
   { id: 'gain', s: 'Course', nom: 'Qui gagne le plus de places ?', o: parPilote(5, 25, { inverse: true }), gagne: (r) => r.plusGrosGain },
   { id: 'polewin', s: 'Course', nom: 'Le pilote en pole gagne la course ?', o: ouiNon(1.9), gagne: (r) => oui(r.qualifs[0] === r.course[0]) },
   { id: 'ecart', s: 'Course', nom: 'Moins de 5 s entre le 1er et le 2e ?', o: ouiNon(2.6), gagne: (r) => oui(r.ecartCourse < 5) },
   { id: 'double', s: 'Course', nom: 'Les deux Red Bull dans les points ?', o: ouiNon(1.8), gagne: (r) => oui(r.course.slice(0, 10).filter((x) => PIL[x].e === 'redbull').length === 2) },
   { id: 'rookie', s: 'Course', nom: 'Un rookie dans les points ?', o: ouiNon(2.3), gagne: (r) => oui(r.course.slice(0, 10).some((x) => PIL[x].rookie)) },
-  { id: 'penalite', s: 'Course', nom: 'Qui prend une pénalité ?', o: PILOTES.map((x) => ({ id: x.id, nom: x.nom, cote: 3 })), gagne: (r) => r.penalites },
-  { id: 'pluie', s: 'Course', nom: 'Course sous la pluie ?', o: ouiNon(3.5), gagne: (r) => oui(r.pluie) },
+  { id: 'penalite', champ: 'penalites', s: 'Course', nom: 'Qui prend une pénalité ?', o: PILOTES.map((x) => ({ id: x.id, nom: x.nom, cote: 3 })), gagne: (r) => r.penalites },
+  { id: 'pluie', champ: 'pluie', s: 'Course', nom: 'Course sous la pluie ?', o: ouiNon(3.5), gagne: (r) => oui(r.pluie) },
   { id: 'pole', s: 'Qualifs', nom: 'Qui fait la pole ?', o: parPilote(2.5, 40), gagne: (r) => r.qualifs[0] },
   { id: 'dixieme', s: 'Qualifs', nom: 'Moins de 0,1 s entre la pole et le 2e ?', o: ouiNon(2.4), gagne: (r) => oui(r.ecartPole < 0.1) },
   { id: 'q1top', s: 'Qualifs', nom: "Une grande écurie éliminée dès la Q1 ?", o: ouiNon(3.8), gagne: (r) => oui(r.qualifs.slice(16).some((x) => TOP.includes(PIL[x].e))) },
-  { id: 'rougeq', s: 'Qualifs', nom: 'Drapeau rouge en qualifs ?', o: ouiNon(2.8), gagne: (r) => oui(r.drapeauRougeQ) },
+  { id: 'rougeq', champ: 'drapeauRougeQ', s: 'Qualifs', nom: 'Drapeau rouge en qualifs ?', o: ouiNon(2.8), gagne: (r) => oui(r.drapeauRougeQ) },
   { id: 'sprintwin', s: 'Sprint', nom: 'Qui gagne la Sprint ?', o: parPilote(2, 30), gagne: (r) => r.sprint?.[0] },
-  { id: 'scsprint', s: 'Sprint', nom: 'Une safety car pendant la Sprint ?', o: ouiNon(2.4), gagne: (r) => oui(r.safetyCarSprint) },
+  { id: 'scsprint', champ: 'safetyCarSprint', s: 'Sprint', nom: 'Une safety car pendant la Sprint ?', o: ouiNon(2.4), gagne: (r) => oui(r.safetyCarSprint) },
   { id: 'doublewin', s: 'Sprint', nom: 'Le vainqueur de la Sprint gagne aussi la course ?', o: ouiNon(2.2), gagne: (r) => oui(r.sprint?.[0] === r.course[0]) },
 ];
 
@@ -129,7 +130,7 @@ export const COURT = {
   ecart: ['📏', 'Moins de 5 s'], double: ['🐂', 'Deux Red Bull dans les points'], rookie: ['🐣', 'Un rookie dans les points'], penalite: ['✋', 'Pénalité'], pluie: ['🌧️', 'Pluie'],
   pole: ['⏱️', 'La pole'], dixieme: ['📏', "Moins de 0,1 s"], q1top: ['😱', 'Surprise en Q1'], rougeq: ['🚩', 'Rouge en qualifs'], sprintwin: ['🏁', 'Vainqueur Sprint'], scsprint: ['🚨', 'Safety car Sprint'], doublewin: ['🏆', 'Doublé Sprint et course'],
 };
-const TOURNE = ['abandon1', 'duel', 'pdj', 'nbabandons', 'polewin', 'gain', 'rookie'];
+const TOURNE = ['abandon1', 'duel', 'nbabandons', 'polewin', 'gain', 'rookie'];
 /** Les cinq événements mis en avant : quatre fixes et un qui change à chaque GP. */
 export const aLaUne = (manche, sprint) => ['sc', 'tour', 'pluie', sprint ? 'sprintwin' : 'rouge', TOURNE[manche % TOURNE.length]];
 

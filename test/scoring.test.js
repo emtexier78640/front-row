@@ -56,7 +56,7 @@ test('dépouillement : le net retire la mise, sauf la part offerte', () => {
 });
 
 // --- Robot des résultats ---
-const { traduire, bilans } = await import('../serveur/depouiller.mjs');
+const { traduire, bilans, evenements: lireEvenements, horaires, passage, CIRCUITS } = await import('../serveur/robot.mjs');
 const arrivee = R.map((id, i) => ({ position: `${i + 1}`, grid: `${i === 4 ? 12 : i + 1}`, laps: i > 19 ? `${40 - i}` : '57', status: i > 19 ? 'Retired' : 'Finished', Time: i === 1 ? { time: '+4.120' } : undefined, FastestLap: { rank: i === 2 ? '1' : '5' }, Driver: { driverId: id === 'verstappen' ? 'max_verstappen' : id, familyName: PIL[id].nom }, Q3: `1:20.${100 + i * 50}` }));
 const evenements = { piloteDuJour: 'norris', penalites: ['gasly'], safetyCar: true, vsc: false, drapeauRouge: false, drapeauRougeQ: false, safetyCarSprint: null, pluie: false };
 test('robot : traduction des résultats officiels', () => {
@@ -83,6 +83,28 @@ test('robot : bilans, et championnats au dernier GP seulement', () => {
   assert.deepEqual([a.total, a.credit, reste.length], [43 + 96 - 10, 43 + 96, 0]);
   const b = bilans(d(23), r).find((x) => x.joueur === 'b');
   assert.ok(b.total >= 300, `champion trouvé à × 3 : ${b.total}`);
+});
+test('robot : direction de course et pluie', () => {
+  const m = (message, flag, date = '2027-03-14T15:30:00+00:00') => ({ message, flag, date });
+  const course = [m('SAFETY CAR DEPLOYED'), m('FIA STEWARDS: 5 SECOND TIME PENALTY FOR CAR 16 (LEC) - TRACK LIMITS'), m('FIA STEWARDS: PENALTY SERVED - 5 SECOND TIME PENALTY FOR CAR 10 (GAS)'), m('CHEQUERED FLAG', 'CHEQUERED', '2027-03-14T16:40:00+00:00'), m('RED FLAG', 'RED')];
+  const pluie = (n) => ({ depart: '2027-03-14T15:00:00+00:00', releves: Array.from({ length: n }, (_, i) => ({ rainfall: 1, date: `2027-03-14T15:${10 + i}:00+00:00` })) });
+  const e = lireEvenements({ course, qualifs: [m('RED FLAG', 'RED')], sprint: null, meteo: pluie(5) }, { 16: 'leclerc', 10: 'gasly' });
+  assert.deepEqual(e, { piloteDuJour: null, safetyCar: true, vsc: false, drapeauRouge: false, penalites: ['leclerc'], drapeauRougeQ: true, safetyCarSprint: null, pluie: true });
+  assert.equal(lireEvenements({ course, meteo: pluie(4) }, {}).pluie, false);
+});
+test('robot : une réponse introuvable rend la mise', () => {
+  const d = depouiller({ calls: {}, paris: [{ id: 'pluie', opt: 'non', mise: 60, cote: 3.5, offert: 50 }] }, { ...simulerGP(false), pluie: null });
+  assert.deepEqual([d.retour, d.net, d.paris[0].rendu], [10, 0, true]);
+});
+test('robot : attend, repère une annulation, ne casse pas si une source est en panne', async () => {
+  assert.equal(CIRCUITS.length, GPS.length);
+  const faits = [], rpc = (gp) => async (fn) => { faits.push(fn); return fn === 'robot_etat' ? { gp } : null; };
+  const lire = async () => { throw new Error('en panne'); }, maintenant = Date.parse('2027-03-14T18:00:00Z'), gp = { manche: 0, nom: 'Bahreïn', course: '2027-03-14T15:00:00+00:00', annule_vu: null };
+  assert.match(await passage({ lire, rpc: rpc(gp), maintenant }), /en attente de la course ; horaires illisibles/);
+  assert.match(await passage({ lire, rpc: rpc({ ...gp, annule_vu: '2027-03-14T10:00:00Z' }), maintenant }), /confirmation sous 24 h/);
+  assert.ok(!faits.includes('annuler_gp'));
+  await passage({ lire, rpc: rpc({ ...gp, annule_vu: '2027-03-13T10:00:00Z' }), maintenant });
+  assert.ok(faits.includes('annuler_gp') && !faits.includes('cloturer'));
 });
 test('chaque GP a son décor et sa fiche', async () => {
   const { existsSync } = await import('node:fs');

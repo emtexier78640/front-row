@@ -81,7 +81,21 @@ do $$ declare e jsonb := etat(); begin
   if e->'groupes'->0->'membres'->0->'hist' <> '[33]' then raise exception 'La Sprint devait être retirée : %', e->'groupes'->0->'membres'; end if;
   if (e->'saison'->'pilotes'->>'mult')::numeric <> 3 then raise exception 'Multiplicateur'; end if;
 end $$;
+-- GP suivant annulé : les mises sont rendues, il disparaît des résultats, on passe au GP d'après
+reset role; update grand_prix set cloture = now() + interval '1 day' where manche = 1; set role authenticated;
+select miser('sc', 'oui', 50); select miser('pluie', 'non', 10);
+select pg_temp.refuse('select annuler_gp(1)', 'permission denied'); select pg_temp.refuse('select robot_cle(null)', 'permission denied'); select pg_temp.refuse('select * from robot', 'permission denied');
+set role service_role;
+select pg_temp.refuse('select annuler_gp(2)', 'déjà réglé');
+select regler_horaires('[{"manche":0,"cloture":"2030-01-01T00:00:00Z","course":"2030-01-02T00:00:00Z","annule":false},{"manche":1,"cloture":"2030-01-01T00:00:00Z","course":"2030-01-02T00:00:00Z","annule":true}]');
+select annuler_gp(1);
+set role authenticated;
+do $$ declare e jsonb := etat(); begin
+  if (e->>'solde')::int <> 64 or (e->>'manche')::int <> 2 or e->'annules' <> '[1]' or jsonb_array_length(e->'resultats') <> 1 or e->'paris' <> '[]' then raise exception 'GP annulé : %', e; end if;
+  if e->'groupes'->0->'membres'->0->'hist' <> '[33]' or e->'groupes'->0->'chat'->-1->>'sys' not like 'Grand Prix annulé : Arabie saoudite%' then raise exception 'GP annulé, groupe : %', e->'groupes'; end if;
+end $$;
 select supprimer_compte();
 reset role;
+do $$ begin if (select course from grand_prix where manche = 0) is not null or (select cloture from grand_prix where manche = 1) <> '2030-01-01T00:00:00Z' or (select jsonb_array_length(a_depouiller(2)->'passes')) <> 1 then raise exception 'Horaires'; end if; end $$;
 do $$ begin if exists (select 1 from profils where pseudo = 'Léa') or exists (select 1 from bilans) then raise exception 'Compte mal supprimé'; end if;  if exists (select 1 from groupes g where not exists (select 1 from membres where groupe = g.id)) then raise exception 'Groupe vide oublié'; end if; end $$;
-truncate auth.users cascade; update grand_prix set resultat = null, cloture = '2027-03-12 00:00+00' where manche = 0;
+truncate auth.users cascade; update grand_prix set resultat = null, cloture = '2027-03-12 00:00+00' where manche = 0; update grand_prix set resultat = null, cloture = '2027-03-19 00:00+00', course = null, annule_vu = null where manche = 1;

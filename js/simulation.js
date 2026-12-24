@@ -45,6 +45,8 @@ export function depouiller({ calls, paris }, r) {
   if (calls.course) add('Course', scoreCourse(calls.course, r.course));
   const regles = paris.map((x) => {
     const pari = PARIS.find((y) => y.id === x.id);
+    // Réponse introuvable : la mise est rendue
+    if (pari.champ && r[pari.champ] == null) return { ...x, ok: false, rendu: true, retour: x.mise - x.offert };
     const ok = [pari.gagne(r)].flat().includes(x.opt);
     return { ...x, ok, retour: ok ? gain(x.mise, x.cote) : 0 };
   });

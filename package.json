@@ -1,6 +1,6 @@
 {
   "name": "front-row",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "description": "Le prono Grand Prix entre potes",
@@ -8,6 +8,7 @@
     "start": "python3 -m http.server 8000",
     "test": "node --test",
     "donnees": "node serveur/generer-donnees.mjs",
+    "robot": "npx --yes esbuild@0.25 serveur/fonction.mjs --bundle --format=esm --outfile=supabase/functions/resultats/index.ts",
     "mobile": "node serveur/preparer-mobile.mjs && npx cap sync"
   },
   "devDependencies": {
