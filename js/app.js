@@ -128,6 +128,8 @@ E.rejoindre = ([code], q) => ({ sombre: true, html: `<header class="entete seule
     <label class="champ"><span>Le code du groupe</span><input name="code" required placeholder="FR-7K2Q" autocapitalize="characters" value="${esc(code || '')}"></label>
     <div class="pied">${bouton('Rejoindre le groupe', 'type="submit"')}</div></form>` });
 
+const numeroGP = (n) => (S.essai?.courses[n] ? `Essai ${n + 1} sur ${S.essai.courses.length}` : `GP ${n + 1} sur ${GPS.length}`);
+const blocEssai = () => (S.essai ? `<div class="essai"><b>Saison d'essai</b><p>${S.essai.courses[S.manche] ? 'Les courses et les résultats sont inventés, pour tester.' : 'Tous les faux Grands Prix sont joués, merci !'} Tout le monde repart à zéro le ${new Date(S.essai.fin).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }).replace(/^1 /, '1er ')}.</p><a href="mailto:contact@emmatexier.fr?subject=Mon%20avis%20sur%20Front%20Row">Donner mon avis</a></div>` : '');
 E.accueil = () => {
   const g = fini() ? null : gp(), w = S.semaine, [semaine, saison] = g ? parisEnCours() : [[], []];
   const s = ['course', 'sprint', 'qualifs'].find((x) => w.calls[x]), rien = !s && !semaine.length;
@@ -136,14 +138,14 @@ E.accueil = () => {
   const ligne = ([r, m, t, d]) => `<button class="lp" data-go="${r}"><u>${m}</u><span class="qui">${t}${d ? `<small>${d}</small>` : ''}</span>${ic('chev', 16)}</button>`;
   return { sombre: true, html: `<div class="corps accueil"><section class="hero-gp" ${fond(g || GPS.at(-1))}>
       <header class="barre">${rond('agenda', 'data-go="calendrier"', 'La saison', 'nu')}${logo}<span class="cloche">${rond('bell', 'data-go="notifs"', 'Notifications', 'nu')}${S.notifsLues ? '' : '<i></i>'}</span></header>
-      ${g ? `<button class="infos-gp" data-go="gp/${S.manche}"><small>GP ${S.manche + 1} sur ${GPS.length}${g.s ? ' · Sprint' : ''}</small><h1>${g.nom}</h1><span>${g.dates} · Infos du Grand Prix ›</span></button>${blocCompteur()}${perso(humeurs, 'petit-perso')}`
+      ${g ? `<button class="infos-gp" data-go="gp/${S.manche}"><small>${numeroGP(S.manche)}${g.s ? ' · Sprint' : ''}</small><h1>${g.nom}</h1><span>${g.dates} · Infos du Grand Prix ›</span></button>${blocCompteur()}${perso(humeurs, 'petit-perso')}`
     : `<div class="infos-gp"><small>${GPS.length} Grands Prix courus</small><h1>C'est fini</h1><span>Tu termines la saison avec ${pts(S.points)}</span></div>${perso('euphorique', 'petit-perso')}`}</section>
     <section class="panneau">${rien && g && !ferme() ? `<h2>Tes paris en cours</h2><div class="invite-pari"><b>Qui gagne ${g.nom === 'Monaco' ? 'à Monaco' : `le Grand Prix ${de(g.nom)}`}&nbsp;?</b><p>Pose ton podium, ça prend moins d'une minute.</p>${bouton('Faire un pari', 'data-go="parier"', 'moyen')}</div>` : ''}
       ${!rien ? `<h2>Ce week-end</h2>${s ? `<button class="carte-podium" data-go="call/${s}/${w.calls[s].mode}" aria-label="${s === 'course' ? 'Ta course' : s === 'sprint' ? 'Ta Sprint' : 'Tes qualifs'}, modifier">${trio(w.calls[s].ordre.slice(0, 3), 'bas')}</button>` : ''}${semaine.filter(([r]) => r !== `call/${s}`).map(ligne).join('')}` : ''}
       ${rien && ferme() && g ? `<h2>Tes paris en cours</h2><p class="gris">Tu n'as rien posé pour ce Grand Prix. Rendez-vous au prochain !</p>` : ''}
       ${saison.length ? `<h2>Toute la saison</h2>${saison.map(ligne).join('')}` : ''}
       ${arrivee ? `${bouton("Voir l'arrivée", 'data-a="simuler"', 'noir')}<p class="gris petit centre">Version démo : l'arrivée est simulée.</p>` : ''}
-      ${!g && !EN_LIGNE ? bouton('Nouvelle saison', 'data-a="recommencer"') : ''}</section></div>${menu('accueil')}` };
+      ${!g && !EN_LIGNE ? bouton('Nouvelle saison', 'data-a="recommencer"') : ''}${blocEssai()}</section></div>${menu('accueil')}` };
 };
 /** Tout ce qui est posé et pas encore joué, en deux listes (week-end, saison) : [route, pastille, titre, détail]. */
 function parisEnCours() {
@@ -183,7 +185,7 @@ E.gp = ([i]) => {
   const prog = g.s ? ['Qualifs de la Sprint', 'Sprint, puis qualifs', 'Course'] : ['Essais libres', 'Qualifs', 'Course'];
   const action = r >= 0 ? bouton('Voir mes résultats', `data-go="resultats/${r}"`) : ici && !ferme() ? bouton('Faire un pari', 'data-go="parier"') : '';
   return { sombre: true, html: `<div class="corps page-gp"><section class="hero-gp" ${fond(g)}><header class="barre">${rond('chev', 'data-a="retour"', 'Retour', 'nu')}${logo}<span class="rond nu"></span></header>
-      <div class="infos-gp"><small>GP ${n + 1} sur ${GPS.length}${g.s ? ' · Sprint' : ''}</small><h1>${g.nom}</h1><span>${g.circuit}, ${g.dates}</span></div>${ici ? blocCompteur() : `<p class="jusqua">${n < S.manche ? (S.annules?.includes(n) ? 'Annulé cette année' : pointsDe(n) === undefined ? 'Déjà couru' : `Déjà couru : ${signe(pointsDe(n))} pts pour toi`) : S.annules?.includes(n) ? 'Annulé cette année' : `À venir, à ${g.lieu}`}</p>`}</section>
+      <div class="infos-gp"><small>${numeroGP(n)}${g.s ? ' · Sprint' : ''}</small><h1>${g.nom}</h1><span>${g.circuit}, ${g.dates}</span></div>${ici ? blocCompteur() : `<p class="jusqua">${n < S.manche ? (S.annules?.includes(n) ? 'Annulé cette année' : pointsDe(n) === undefined ? 'Déjà couru' : `Déjà couru : ${signe(pointsDe(n))} pts pour toi`) : S.annules?.includes(n) ? 'Annulé cette année' : `À venir, à ${g.lieu}`}</p>`}</section>
     <section class="panneau"><div class="faits"><div><b>${String(g.km).replace('.', ',')} km</b>par tour</div><div><b>${g.tours}</b>tours</div><div><b>${g.virages}</b>virages</div></div>
       <h2>Le programme</h2><div class="programme">${joursGP(g).map((j, k) => `<div><span>${j}</span>${prog[k]}</div>`).join('')}</div>
       <div class="conseil">${g.note}${perso('malin')}</div>
@@ -236,7 +238,7 @@ E.resultats = ([i]) => {
     <section class="carte-tuto"><div class="titre-ligne"><h3>Tes points</h3><b class="total">${signe(r.total)}</b></div>${[...lignes, ...paris].join('') || `<div class="lr"><span class="qui">Rien de posé ce week-end<small>${PIL[r.course[0]].nom} gagne la course</small></span></div>`}</section>
     ${place ? `<button class="bandeau" data-go="groupe/${g.id}">${place.mvt > 0 ? 'Tu passes' : place.mvt < 0 ? 'Tu redescends' : 'Tu restes'} ${rang(place.place)} : ${esc(g.nom)}<span>${place.place === 1 ? '🏆' : '›'}</span></button>` : ''}
     ${detail.length ? `<details class="detail"><summary>Le détail de tes points</summary>${detail.map((b) => `<section><h3>${b.nom}<b>${signe(b.total)}</b></h3>${b.lignes.map(([l, v]) => `<div><span>${l}</span><b>+${v}</b></div>`).join('')}</section>`).join('')}</details>` : ''}
-    ${EN_LIGNE ? '' : '<p class="gris petit centre">Résultats simulés : version de démo.</p>'}</div><footer class="pied">${bouton('Partager en story', `data-a="storyResultat" data-v="${n}"`)}</footer>` };
+    ${S.essai ? '<p class="gris petit centre">Résultats inventés : saison d\'essai.</p>' : EN_LIGNE ? '' : '<p class="gris petit centre">Résultats simulés : version de démo.</p>'}</div><footer class="pied">${bouton('Partager en story', `data-a="storyResultat" data-v="${n}"`)}</footer>` };
 };
 
 E.paris = () => {

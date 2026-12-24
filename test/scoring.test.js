@@ -106,6 +106,16 @@ test('robot : attend, repère une annulation, ne casse pas si une source est en 
   await passage({ lire, rpc: rpc({ ...gp, annule_vu: '2027-03-13T10:00:00Z' }), maintenant });
   assert.ok(faits.includes('annuler_gp') && !faits.includes('cloturer'));
 });
+test("robot : saison d'essai, résultats inventés puis remise à zéro", async () => {
+  const faits = [], essai = { fin: '2027-03-01T08:00:00+00:00', courses: ['2027-01-10T14:00:00+00:00'] }, lire = async () => { throw new Error('en panne'); };
+  const jouer = (quand, manche = 0) => passage({ lire, maintenant: Date.parse(quand), rpc: async (fn, a) => { faits.push(fn); if (fn === 'cloturer') assert.equal(a.p_resultat.course.length, 22);
+    return fn === 'robot_etat' ? { essai: faits.includes('finir_essai') ? null : essai, gp: { manche, nom: 'Bahreïn', sprint: true, course: essai.courses[manche] || null } } : fn === 'a_depouiller' ? { gp: { manche }, passes: [], pronos: [{ joueur: 'a', type: 'sprint', data: { mode: 'podium', ordre: R.slice(0, 3) } }], mises: [], saison: [] } : 1; } });
+  assert.match(await jouer('2027-01-10T14:30:00Z'), /en attente/);
+  assert.ok(!faits.includes('cloturer') && !faits.includes('regler_horaires'));
+  assert.match(await jouer('2027-01-10T15:07:00Z'), /points comptés pour 1/);
+  assert.match(await jouer('2027-02-28T20:00:00Z', 1), /remise à zéro le 2027-03-01/);
+  assert.match(await jouer('2027-03-01T08:07:00Z', 1), /remis à zéro/);
+});
 test('chaque GP a son décor et sa fiche', async () => {
   const { existsSync } = await import('node:fs');
   for (const g of GPS) { assert.ok(existsSync(new URL(`../assets/gp/${g.img}.webp`, import.meta.url)), g.nom); assert.ok(g.km * g.tours > 255 && g.km * g.tours < 312, `${g.nom} : ${g.km * g.tours} km`); }

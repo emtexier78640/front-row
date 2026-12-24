@@ -99,3 +99,23 @@ reset role;
 do $$ begin if (select course from grand_prix where manche = 0) is not null or (select cloture from grand_prix where manche = 1) <> '2030-01-01T00:00:00Z' or (select jsonb_array_length(a_depouiller(2)->'passes')) <> 1 then raise exception 'Horaires'; end if; end $$;
 do $$ begin if exists (select 1 from profils where pseudo = 'Léa') or exists (select 1 from bilans) then raise exception 'Compte mal supprimé'; end if;  if exists (select 1 from groupes g where not exists (select 1 from membres where groupe = g.id)) then raise exception 'Groupe vide oublié'; end if; end $$;
 truncate auth.users cascade; update grand_prix set resultat = null, cloture = '2027-03-12 00:00+00' where manche = 0; update grand_prix set resultat = null, cloture = '2027-03-19 00:00+00', course = null, annule_vu = null where manche = 1;
+-- Saison d'essai : un faux GP joué, puis tout revient comme avant (les comptes et les groupes restent)
+insert into auth.users values ('00000000-0000-0000-0000-00000000000d');
+create temp table avant as select manche, cloture, course from grand_prix; 
+set role service_role; select commencer_essai(array[now() + interval '3 days', now() + interval '10 days'], now() + interval '20 days');
+select pg_temp.refuse('select commencer_essai(array[now()], now())', 'déjà commencée');
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select enregistrer_profil('Zoé', null, 'malin'); select creer_groupe('Essai', '🏁', null, '{"sprint":true}', null);
+select poser('course', '{"mode":"podium","ordre":["norris","leclerc","piastri"]}'); select miser('sc', 'oui', 20); select poser_saison('pilotes', '["norris"]');
+select pg_temp.refuse('select finir_essai()', 'permission denied');
+do $$ declare e jsonb := etat(); begin if jsonb_array_length(e->'essai'->'courses') <> 2 or e->'essai' ? 'vrai' then raise exception 'Essai : %', e->'essai'; end if; end $$;
+reset role; update grand_prix set cloture = now() - interval '1 hour' where manche = 0; set role service_role;
+select cloturer(0, '{"course":[]}', '[{"joueur":"00000000-0000-0000-0000-00000000000d","total":40,"sprint":7,"credit":64,"data":{}}]');
+select finir_essai(); select pg_temp.refuse('select finir_essai()', 'Aucune saison');
+set role authenticated;
+do $$ declare e jsonb := etat(); begin
+  if (e->>'solde')::int + (e->>'manche')::int + (e->>'points')::int <> 0 or e->'saison' <> '{}' or e->'pronos' <> '{}' or e->'resultats' <> '[]' or e->'essai' <> 'null' or jsonb_array_length(e->'groupes') <> 1 then raise exception 'Fin d''essai : %', e; end if;
+end $$;
+reset role;
+do $$ begin if exists (select manche, cloture, course from grand_prix except select * from avant) then raise exception 'Vrais horaires perdus'; end if; end $$;
+truncate auth.users cascade;

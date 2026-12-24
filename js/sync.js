@@ -2,7 +2,7 @@
 import { CONFIG } from './config.js';
 import { S, save, EN_LIGNE } from './store.js';
 import { compterF1, OFFERTS } from './scoring.js';
-import { PILOTES, ajouterRemplacants } from './data.js';
+import { GPS, PILOTES, ajouterRemplacants } from './data.js';
 
 const CLE = 'front-row.session';
 let session = null;
@@ -50,10 +50,14 @@ export async function supprimer() { await appel('supprimer_compte'); fermerSessi
 
 // --- État ---
 export const imageSure = (x) => (typeof x === 'string' && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(x) ? x : null);
+const DATES = GPS.map((g) => g.dates), MOIS = ['janv.', 'févr.', 'mars'];
+/** Saison d'essai : les premiers GP prennent les dates du faux week-end (la course est le dimanche). */
+function dater(essai) { GPS.forEach((g, i) => { const c = essai?.courses[i], d = c && new Date(c); g.dates = d ? `${d.getUTCDate() - 2}-${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}` : DATES[i]; }); }
 /** Recopie dans S ce que dit le serveur. Renvoie false si le compte n'a pas encore de profil. */
 export async function tirer() {
   const e = await appel('etat');
   if (!e) return false;
+  dater(e.essai);
   const lus = Object.fromEntries(S.groupes.map((g) => [g.id, g.lu]));
   const { qualifs = null, sprint = null, course = null } = e.pronos;
   const faits = e.resultats.map((r) => r.resultat);
@@ -61,7 +65,7 @@ export async function tirer() {
   faits.forEach((r) => { ajouterRemplacants(r.remplacants); compterF1(pointsF1, r); });
   const champ = (t) => (e.saison[t] ? { ordre: e.saison[t].data, mult: +e.saison[t].mult } : null);
   Object.assign(S, {
-    onboarde: true, prefere: e.prefere, ecurie: e.ecurie, pseudo: e.pseudo, photo: imageSure(e.photo), casque: e.casque, solde: e.solde, points: e.points, manche: e.manche, zone: e.zone, bloques: e.bloques || [], annules: e.annules || [], pointsF1,
+    onboarde: true, prefere: e.prefere, ecurie: e.ecurie, pseudo: e.pseudo, photo: imageSure(e.photo), casque: e.casque, solde: e.solde, points: e.points, manche: e.manche, zone: e.zone, bloques: e.bloques || [], annules: e.annules || [], essai: e.essai || null, pointsF1,
     semaine: { calls: { qualifs, sprint, course }, paris: e.paris.map((x) => ({ ...x, cote: +x.cote })), pose: !!(qualifs || sprint || course), offerts: OFFERTS - e.paris.reduce((t, x) => t + x.offert, 0), deadline: e.cloture ? Date.parse(e.cloture) : 0 },
     champ: { pilotes: champ('pilotes'), constructeurs: champ('constructeurs') },
     grille28: e.saison.grille28 ? { sieges: e.saison.grille28.data, mult: +e.saison.grille28.mult } : null,

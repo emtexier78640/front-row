@@ -36,6 +36,8 @@ Déjà testé avec deux joueurs dans un navigateur. Test à refaire : deux vrais
 
 Rien à faire : le robot est installé dans Supabase, sans clé à copier.
 
+**Saison d'essai** : 8 faux Grands Prix du 8 janvier au 28 février, puis remise à zéro automatique le 1er mars. Dates, message à envoyer et questions : `TESTS-UTILISATEURS.md`.
+
 ## 4. À chaque Grand Prix
 
 **Avant le week-end**

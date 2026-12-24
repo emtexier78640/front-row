@@ -1,7 +1,7 @@
 // Robot des résultats, lancé par Supabase toutes les 30 minutes (serveur/robot.sql). Il règle les horaires, repère les GP annulés, puis compte les points de tout le monde.
 // Sources publiques : OpenF1 (horaires, safety car, drapeaux, pénalités, pluie) et Jolpica (classements).
 import { PIL, PILOTES, ECU, ajouterRemplacants } from '../js/data.js';
-import { depouiller } from '../js/simulation.js';
+import { depouiller, simulerGP } from '../js/simulation.js';
 import { compterF1, humeur, scoreChampionnat } from '../js/scoring.js';
 
 const OPENF1 = 'https://api.openf1.org/v1', JOLPICA = 'https://api.jolpi.ca/ergast/f1';
@@ -93,6 +93,16 @@ export function evenements({ course, qualifs, sprint, meteo }, numeros) {
 /** Un passage du robot. lire(url) renvoie du JSON, rpc(fn, args) parle à la base. Renvoie une phrase pour le journal. */
 export async function passage({ lire, rpc, maintenant = Date.now(), saison = 2027, circuits = CIRCUITS, attendre = () => {} }) {
   let gps = [], notes = [];
+  const { essai, gp: faux } = await rpc('robot_etat');
+  if (essai) {
+    if (maintenant >= Date.parse(essai.fin)) { await rpc('finir_essai'); notes.push("saison d'essai finie, tout est remis à zéro"); }
+    else if (!essai.courses[faux.manche]) return `Essai : tous les GP sont joués, remise à zéro le ${essai.fin.slice(0, 10)}`;
+    else if (maintenant < Date.parse(faux.course) + H) return `Essai, ${faux.nom} : en attente de la fausse course`;
+    else {
+      const d = await rpc('a_depouiller', { p_manche: faux.manche }), res = { ...simulerGP(faux.sprint), remplacants: {} };
+      return `Essai, ${faux.nom} : points comptés pour ${await rpc('cloturer', { p_manche: faux.manche, p_resultat: res, p_bilans: bilans(d, res) })} joueur(s)`;
+    }
+  }
   try {
     gps = horaires(await lire(`${OPENF1}/sessions?year=${saison}`), circuits);
     if (gps.length < 15) { notes.push(`calendrier incomplet (${gps.length} GP)`); gps = []; } else await rpc('regler_horaires', { p_gps: gps.map(({ cles, ...g }) => g) });

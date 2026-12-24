@@ -59,7 +59,7 @@ create table public.signalements (message bigint references messages on delete c
 create table public.blocages (joueur uuid references profils on delete cascade, bloque uuid references profils on delete cascade, signale boolean not null default false, cree timestamptz not null default now(), primary key (joueur, bloque), check (joueur <> bloque));
 
 -- Le robot des résultats : sa clé (seul Supabase la connaît) et son dernier passage.
-create table public.robot (seul boolean primary key default true check (seul), cle uuid not null default gen_random_uuid(), vu timestamptz, message text);
+create table public.robot (seul boolean primary key default true check (seul), cle uuid not null default gen_random_uuid(), vu timestamptz, message text, essai jsonb);
 insert into public.robot default values;
 
 do $$ declare t text; begin
@@ -247,6 +247,7 @@ begin return (select jsonb_build_object(
   'saison', (select coalesce(jsonb_object_agg(type, jsonb_build_object('data', data, 'mult', mult)), '{}') from saison where joueur = j),
   'bloques', (select coalesce(jsonb_agg(jsonb_build_object('id', b.bloque, 'nom', q.pseudo) order by q.pseudo), '[]') from blocages b join profils q on q.id = b.bloque where b.joueur = j),
   'resultats', (select coalesce(jsonb_agg(jsonb_build_object('manche', g.manche, 'resultat', g.resultat, 'bilan', b.data) order by g.manche), '[]') from grand_prix g left join bilans b on b.manche = g.manche and b.joueur = j where g.resultat is not null and not g.resultat ? 'annule'),
+  'essai', (select essai - 'vrai' from robot),
   'annules', (select coalesce(jsonb_agg(manche order by manche), '[]') from grand_prix where annule_vu is not null or resultat ? 'annule'),
   'groupes', (select coalesce(jsonb_agg(jsonb_build_object(
       'id', g.id, 'nom', g.nom, 'emoji', g.emoji, 'image', g.image, 'enjeu', coalesce(g.enjeu, ''), 'code', g.code, 'regles', g.regles, 'mien', g.createur is not distinct from j,
@@ -299,7 +300,7 @@ end $$;
 
 -- ---------- Robot des résultats (serveur/robot.mjs) ----------
 create function public.robot_etat() returns jsonb language sql stable security definer set search_path = public as
-  $$ select jsonb_build_object('gp', (select to_jsonb(g) from grand_prix g where resultat is null order by manche limit 1)) $$;
+  $$ select jsonb_build_object('gp', (select to_jsonb(g) from grand_prix g where resultat is null order by manche limit 1), 'essai', (select essai - 'vrai' from robot)) $$;
 create function public.robot_note(p_message text) returns void language sql security definer set search_path = public as $$ update robot set vu = now(), message = left(p_message, 500) where seul $$;
 create function public.robot_cle(p_cle uuid) returns boolean language sql stable security definer set search_path = public as $$ select exists (select 1 from robot where cle = p_cle) $$;
 -- Une clôture déjà passée ne bouge plus : on ne rouvre jamais des pronos.
@@ -318,7 +319,30 @@ begin
   insert into messages (groupe, sys) select id, 'Grand Prix annulé : ' || g.nom || '. Les mises sont rendues' from groupes;
 end $$;
 
+-- ---------- Saison d'essai ----------
+-- Les premiers GP sont joués à d'autres dates avec des résultats inventés. Les vrais horaires sont gardés dans robot.essai, puis remis par finir_essai.
+create function public.commencer_essai(p_courses timestamptz[], p_fin timestamptz) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from robot where essai is not null) or exists (select 1 from grand_prix where resultat is not null) then raise exception 'Une saison est déjà commencée'; end if;
+  update robot set essai = jsonb_build_object('fin', p_fin, 'courses', to_jsonb(p_courses), 'vrai', (select jsonb_agg(jsonb_build_object('manche', manche, 'cloture', cloture, 'course', course)) from grand_prix)) where seul;
+  -- Course le dimanche ; fermeture la veille, ou le vendredi s'il y a une Sprint. Les GP suivants restent fermés.
+  update grand_prix set annule_vu = null, course = p_courses[manche + 1],
+    cloture = coalesce(p_courses[manche + 1] - case when sprint then interval '46 hours 30 minutes' else interval '24 hours' end, now()) where manche >= 0;
+end $$;
+-- Efface tout ce qui a été joué pendant l'essai. Les comptes, les groupes et les messages restent.
+create function public.finir_essai() returns void language plpgsql security definer set search_path = public as $$
+declare e jsonb;
+begin
+  select essai into e from robot where seul for update;
+  if e is null then raise exception 'Aucune saison d''essai en cours'; end if;
+  delete from bilans where manche >= 0; delete from mises where manche >= 0; delete from pronos where manche >= 0; delete from saison where type is not null;
+  update profils set solde = 0 where solde <> 0;
+  update grand_prix g set resultat = null, annule_vu = null, cloture = x.cloture, course = x.course from jsonb_to_recordset(e->'vrai') x(manche int, cloture timestamptz, course timestamptz) where g.manche = x.manche;
+  update robot set essai = null where seul;
+  insert into messages (groupe, sys) select id, 'La saison d''essai est finie : tout le monde repart à zéro' from groupes;
+end $$;
+
 -- Droits : l'appli connectée n'a accès qu'à cette liste.
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function enregistrer_profil, choisir_zone, supprimer_compte, poser, poser_saison, miser, annuler_pari, creer_groupe, modifier_groupe, rejoindre, quitter, ecrire, partager_call, voter, signaler, bloquer, etat, classement to authenticated;
-grant execute on function a_depouiller, cloturer, robot_etat, robot_note, robot_cle, regler_horaires, annuler_gp to service_role;
+grant execute on function a_depouiller, cloturer, robot_etat, robot_note, robot_cle, regler_horaires, annuler_gp, commencer_essai, finir_essai to service_role;

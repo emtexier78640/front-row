@@ -194,6 +194,40 @@ function compterF1(cumul, r) {
 var humeur = (total) => total >= 60 ? "euphorique" : total >= 25 ? "malin" : total > 0 ? "content" : total < 0 ? "enerve" : "triste";
 
 // js/simulation.js
+var normal = (rnd) => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+var choix = (l, rnd) => l[Math.floor(rnd() * l.length)];
+var classer = (bruit, rnd = Math.random, bonus = {}) => PILOTES.map((x) => [x.id, x.f + (bonus[x.id] || 0) + normal(rnd) * bruit]).sort((a, b) => b[1] - a[1]).map(([id2]) => id2);
+function simulerGP(sprint, rnd = Math.random) {
+  const qualifs = classer(3.5, rnd);
+  const avantage = Object.fromEntries(qualifs.map((id2, i) => [id2, (11 - i) * 0.35]));
+  let course = classer(3.5, rnd, avantage);
+  const nb = [0, 1, 1, 2, 2, 3, 3, 4][Math.floor(rnd() * 8)];
+  const abandons2 = [];
+  while (abandons2.length < nb) {
+    const id2 = choix(PILOTES, rnd).id;
+    if (!abandons2.includes(id2)) abandons2.push(id2);
+  }
+  course = [...course.filter((id2) => !abandons2.includes(id2)), ...[...abandons2].reverse()];
+  const gains = course.filter((id2) => !abandons2.includes(id2)).map((id2) => [id2, qualifs.indexOf(id2) - course.indexOf(id2)]);
+  return {
+    qualifs,
+    course,
+    abandons: abandons2,
+    sprint: sprint ? classer(3.5, rnd, avantage) : null,
+    meilleurTour: choix(course.slice(0, 6), rnd),
+    piloteDuJour: choix(course.slice(0, 8), rnd),
+    plusGrosGain: gains.sort((a, b) => b[1] - a[1])[0][0],
+    penalites: PILOTES.filter(() => rnd() < 0.15).map((x) => x.id),
+    safetyCar: rnd() < 0.58,
+    vsc: rnd() < 0.46,
+    drapeauRouge: rnd() < 0.2,
+    drapeauRougeQ: rnd() < 0.33,
+    safetyCarSprint: rnd() < 0.38,
+    pluie: rnd() < 0.26,
+    ecartCourse: rnd() * 14,
+    ecartPole: rnd() * 0.25
+  };
+}
 function depouiller({ calls, paris }, r) {
   const blocs = [];
   const add = (nom, s) => blocs.push({ nom, ...s });
@@ -308,6 +342,18 @@ function evenements({ course, qualifs, sprint, meteo }, numeros) {
 async function passage({ lire: lire2, rpc: rpc2, maintenant = Date.now(), saison = 2027, circuits = CIRCUITS, attendre = () => {
 } }) {
   let gps = [], notes = [];
+  const { essai, gp: faux } = await rpc2("robot_etat");
+  if (essai) {
+    if (maintenant >= Date.parse(essai.fin)) {
+      await rpc2("finir_essai");
+      notes.push("saison d'essai finie, tout est remis \xE0 z\xE9ro");
+    } else if (!essai.courses[faux.manche]) return `Essai : tous les GP sont jou\xE9s, remise \xE0 z\xE9ro le ${essai.fin.slice(0, 10)}`;
+    else if (maintenant < Date.parse(faux.course) + H) return `Essai, ${faux.nom} : en attente de la fausse course`;
+    else {
+      const d2 = await rpc2("a_depouiller", { p_manche: faux.manche }), res2 = { ...simulerGP(faux.sprint), remplacants: {} };
+      return `Essai, ${faux.nom} : points compt\xE9s pour ${await rpc2("cloturer", { p_manche: faux.manche, p_resultat: res2, p_bilans: bilans(d2, res2) })} joueur(s)`;
+    }
+  }
   try {
     gps = horaires(await lire2(`${OPENF1}/sessions?year=${saison}`), circuits);
     if (gps.length < 15) {

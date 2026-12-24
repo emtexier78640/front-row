@@ -38,7 +38,7 @@ function initial() {
   const s = {
     onboarde: false, pseudo: '', photo: null, casque: 'content', interets: [], prefere: null, ecurie: null, manche: EN_LIGNE ? 0 : 7, solde: EN_LIGNE ? 0 : 420, points: EN_LIGNE ? 0 : 138,
     semaine: semaine(), resultats: [], avant: EN_LIGNE ? [] : passe(138, 24), champ: { pilotes: null, constructeurs: null }, grille28: null,
-    groupes: EN_LIGNE ? [] : groupesDemo(), bloques: [], zone: null, joueurs: [], reglages: { rappel: true, resultats: true, messages: true },
+    groupes: EN_LIGNE ? [] : groupesDemo(), bloques: [], essai: null, zone: null, joueurs: [], reglages: { rappel: true, resultats: true, messages: true },
     pointsF1: Object.fromEntries(PILOTES.map((p) => [p.id, 0])), notifsLues: false, reactions: {}, session: null,
   };
   if (!EN_LIGNE) for (let i = 0; i < s.manche; i++) compterF1(s.pointsF1, simulerGP(GPS[i].s));
