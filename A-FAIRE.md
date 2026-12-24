@@ -62,7 +62,7 @@ Tout est automatique. Un robot passe toutes les 30 minutes dans Supabase :
 
 ## 5. Ce que tu dois décider ou vérifier
 
-- [ ] **Confidentialité** : dans `confidentialite.html`, remplace les deux passages surlignés (ton nom, ton contact). À faire avant d'accueillir de vrais joueurs. En France, un moins de 15 ans a besoin de l'accord d'un parent.
+- [x] **Confidentialité** : ton nom et ton contact sont dans `confidentialite.html`. Pense à lire cette boîte mail : les demandes de suppression y arrivent. En France, un moins de 15 ans a besoin de l'accord d'un parent.
 - [ ] **Mentions légales** : à ajouter si le site devient public.
 - [ ] **Modération** : le chat masque les mots les plus blessants, et chacun peut signaler un message ou bloquer un joueur. À toi de lire les signalements dans Supabase, **Table Editor** : `signalements` (messages) et `blocages`, colonne `signale` (joueurs). Pour compléter la liste de mots : fonction `motif_interdit` dans `serveur/schema.sql`.
 - [ ] **Droits** : « F1 » est retiré du nom, du site et de l'appli, et la mention « Jeu de fans, non officiel » est affichée. Restent les vrais noms de pilotes, d'écuries et de Grands Prix, et des casques inspirés des vrais. Entre potes, le risque est faible. Avant une sortie sur un magasin, demande une autorisation, fais relire par quelqu'un dont c'est le métier, ou passe à des noms inventés.
