@@ -15,12 +15,38 @@
 | 7 | Canada (Sprint) | ven. 19 février, 16 h 30 | dim. 21, 15 h | vers 16 h 10 |
 | 8 | Monaco (Sprint) | ven. 26 février, 16 h 30 | dim. 28, 15 h | vers 16 h 10 |
 
-## Le message à envoyer
+## Les messages à envoyer
 
-> Salut ! Je teste mon jeu de pronos sur les Grands Prix, Front Row. C'est gratuit, on joue pour des points. En janvier et février, les courses sont inventées pour essayer. Tu peux jouer un week-end ou plusieurs ?
-> iPhone : ouvre https://emtexier78640.github.io/front-row/app/ dans Safari, puis Partager, Sur l'écran d'accueil.
-> Android : installe le fichier que je t'envoie, ou ouvre le même lien dans Chrome.
-> Le code de mon groupe : FR-…
+Remplace `FR-XXXX` par le code de ton groupe. Il est dans ton groupe, bouton **Inviter**.
+
+### Pour iPhone
+
+> Salut ! Tu peux tester mon jeu de pronos sur les Grands Prix ? C'est gratuit, et on joue pour des points.
+>
+> 1. Ouvre ce lien dans Safari : https://emtexier78640.github.io/front-row/app/
+> 2. Touche Partager (le carré avec une flèche vers le haut), puis « Sur l'écran d'accueil », puis « Ajouter ».
+> 3. Ferme Safari et ouvre Front Row avec la nouvelle icône.
+> 4. Inscris-toi, puis rejoins mon groupe avec ce code : FR-XXXX
+>
+> En janvier et février, les courses et les résultats sont inventés, c'est pour tester. Dis-moi tout ce qui te bloque ou t'agace !
+
+### Pour Android
+
+Joins le fichier `front-row-2.3.0.apk` au message.
+
+> Salut ! Tu peux tester mon jeu de pronos sur les Grands Prix ? C'est gratuit, et on joue pour des points.
+>
+> 1. Ouvre le fichier que je t'envoie et accepte l'installation. Si Android affiche un avertissement, c'est normal : l'appli ne vient pas du Play Store.
+> 2. Ouvre Front Row et inscris-toi.
+> 3. Rejoins mon groupe avec ce code : FR-XXXX
+>
+> En janvier et février, les courses et les résultats sont inventés, c'est pour tester. Dis-moi tout ce qui te bloque ou t'agace !
+
+### À retenir
+
+- **iPhone : il faut s'inscrire depuis l'icône, pas dans Safari.** Un compte créé dans Safari ne se retrouve pas dans l'appli.
+- **Envoie le code, pas le lien d'invitation ni le QR code.** Ces deux-là ouvrent le navigateur, pas l'appli installée.
+- Demande au premier testeur iPhone une capture de l'accueil et du chat, avant d'inviter les autres.
 
 ## Ce qu'il faut observer
 
