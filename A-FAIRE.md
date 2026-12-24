@@ -2,6 +2,28 @@
 
 Le site, l'appli et le serveur sont codés. Il reste ce que toi seule peux faire : créer des comptes, régler des accès, décider. Prends les étapes dans l'ordre. Le site suffit pour montrer le projet. Les étapes 2 à 4 servent à jouer vraiment entre potes.
 
+
+## Plus tard, à faire ensemble
+
+Dans cet ordre. Rien n'est commencé.
+
+**1. Revoir le site de présentation**
+
+- [ ] Emma : noter ce qui ne plaît pas ou ce qui manque
+- [ ] Ajouter un bouton « Installer l'appli », avec les étapes pour iPhone et pour Android
+- [ ] Vérifier que les captures montrent l'appli actuelle
+- [ ] Utiliser les premiers retours des testeurs pour rendre les textes plus clairs
+- [ ] Mettre le Figma à jour (textes sans « F1 »)
+
+**2. Organiser Instagram**
+
+- [ ] Choisir le nom du compte, la bio et la photo de profil
+- [ ] Décider du but : trouver des testeurs, puis des joueurs pour mars
+- [ ] Choisir 3 ou 4 types de publications (exemples : le prono du week-end, les règles en images, les résultats, les coulisses)
+- [ ] Créer des modèles dans le style du site : publication, story, vidéo
+- [ ] Faire un calendrier, calé sur les courses d'essai puis sur la vraie saison
+- [ ] Vérifier les images et les noms utilisés : pas de logo ni de photo officielle
+
 ## 1. Le site est en ligne
 
 GitHub Pages est activé : chaque envoi sur `main` met le site à jour en une ou deux minutes.
